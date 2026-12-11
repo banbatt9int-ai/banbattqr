@@ -1,6 +1,10 @@
-{
-  "name": "banbatt-live-wall",
-  "compatibility_date": "2026-01-01",
-  "pages_build_output_dir": "./dist"
-}
+name = "banbatt9qr"
+main = "src/index.ts",
+compatibility_date = "2025-02-04"
+pages_build_output_dir = "dist"
+  
 
+  // Add this to your wrangler.jsonc
+[[kv_namespaces]]
+binding = "KV",
+id = "4e12c7b6ec1248bf8d99d32e1ab90358",
