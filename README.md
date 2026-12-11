@@ -53,4 +53,13 @@ For live multi-device sync across mobile visitors, projector screen, and admin:
 1. Create a Firebase project at https://console.firebase.google.com/
 2. Enable **Authentication → Email/Password** and add your single Admin user.
 3. Enable **Cloud Firestore** and publish the security rules from `README.txt`.
-4. Paste your `firebaseConfig` object at the top of `index.html`, `wall.html`, and `admin.html`, then commit and push to GitHub so Cloudflare Pages automatically redeploys.
+4. Open **Cloudflare Pages → Your Project → Settings → Variables and secrets** and add these Build Variables (from your Firebase Web App config):
+   - `VITE_FIREBASE_API_KEY`
+   - `VITE_FIREBASE_AUTH_DOMAIN`
+   - `VITE_FIREBASE_PROJECT_ID`
+   - `VITE_FIREBASE_STORAGE_BUCKET`
+   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
+   - `VITE_FIREBASE_APP_ID`
+   *(Alternatively, you can add a single `VITE_FIREBASE_CONFIG` JSON variable with your full config object.)*
+5. Trigger a **Retry deployment** (or push a commit to GitHub) so `npm run build` injects the config into `index.html`, `wall.html`, and `admin.html`.
+

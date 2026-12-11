@@ -84,7 +84,7 @@ service cloud.firestore {
     match /comments/{commentId} {
       allow read: if true;
       allow create: if request.resource.data.keys().hasAll(['name', 'message', 'language', 'status', 'created_at'])
-                    && request.resource.data.status == 'pending'
+                    && request.resource.data.status == 'approved'
                     && request.resource.data.name is string
                     && request.resource.data.name.size() <= 60
                     && request.resource.data.message is string

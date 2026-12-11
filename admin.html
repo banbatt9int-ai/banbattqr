@@ -699,17 +699,21 @@
 
     <script type="module">
       // =========================================================================
-      // PASTE YOUR FIREBASE CONFIG BELOW WHEN DEPLOYING WITH FIREBASE
-      // Leave as "PASTE_HERE" to run immediately in Local Live Sync Mode
+      // FIREBASE CONFIG: Automatically populated from Cloudflare Variables & Secrets
+      // during `npm run build` (or paste directly below for manual static hosting).
       // =========================================================================
-      const firebaseConfig = {
-        apiKey: "PASTE_HERE",
-        authDomain: "PASTE_HERE",
-        projectId: "PASTE_HERE",
-        storageBucket: "PASTE_HERE",
-        messagingSenderId: "PASTE_HERE",
-        appId: "PASTE_HERE"
-      };
+      const injectedConfig = window.__BANBATT_FIREBASE_CONFIG__;
+      const firebaseConfig =
+        injectedConfig && injectedConfig.apiKey && injectedConfig.apiKey !== "PASTE_HERE"
+          ? injectedConfig
+          : {
+              apiKey: "PASTE_HERE",
+              authDomain: "PASTE_HERE",
+              projectId: "PASTE_HERE",
+              storageBucket: "PASTE_HERE",
+              messagingSenderId: "PASTE_HERE",
+              appId: "PASTE_HERE"
+            };
 
       const STORE_PREFIX = "banbatt_live_wall_v1_";
       const SYNC_CHANNEL = "banbatt_live_wall_sync";
@@ -909,7 +913,7 @@
         { id: "your_name", key: "your_name", en: "Your Name (Optional)", bn: "আপনার নাম (ঐচ্ছিক)", ar: "اسمك (اختياري)", zh: "您的姓名（选填）" },
         { id: "write_comment", key: "write_comment", en: "Write your comment for the live screen...", bn: "লাইভ স্ক্রিনের জন্য আপনার মন্তব্য লিখুন...", ar: "اكتب تعليقك للشاشة المباشرة...", zh: "写下您想在大屏幕上展示的评论..." },
         { id: "send_comment", key: "send_comment", en: "Send Comment", bn: "মন্তব্য পাঠান", ar: "إرسال التعليق", zh: "发送评论" },
-        { id: "sent_pending", key: "sent_pending", en: "Sent! Waiting for approval", bn: "পাঠানো হয়েছে! অনুমোদনের অপেক্ষায়", ar: "تم الإرسال! بانتظار الموافقة", zh: "已发送！等待审核" },
+        { id: "sent_pending", key: "sent_pending", en: "Sent! Live on screen now", bn: "পাঠানো হয়েছে! এখনই লাইভ স্ক্রিনে দেখা যাচ্ছে", ar: "تم الإرسال! يظهر الآن على الشاشة", zh: "已发送！已实时显示在大屏幕上" },
         { id: "empty_comment_error", key: "empty_comment_error", en: "Please write a comment before sending.", bn: "পাঠানোর আগে অনুগ্রহ করে একটি মন্তব্য লিখুন।", ar: "يرجى كتابة تعليق قبل الإرسال.", zh: "发送前请先输入评论内容。" },
         { id: "blocked_word_error", key: "blocked_word_error", en: "Please keep comments respectful and appropriate.", bn: "অনুগ্রহ করে শালীন ও উপযুক্ত মন্তব্য লিখুন।", ar: "يرجى الحفاظ على احترام وملاءمة التعليقات.", zh: "请保持评论文明礼貌。" },
         { id: "gallery_title", key: "gallery_title", en: "Event Photo Gallery", bn: "অনুষ্ঠানের ছবির গ্যালারি", ar: "معرض صور الفعالية", zh: "活动照片画廊" },

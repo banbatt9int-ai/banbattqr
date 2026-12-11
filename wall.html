@@ -6,12 +6,12 @@
     <title>BANBATT Live Wall — Projector Display</title>
     <meta
       name="description"
-      content="Live projector display wall for BANBATT showing dynamic join QR code, real-time attendee counts, and approved live comments."
+      content="Live projector display wall for BANBATT showing dynamic join QR code, live visitor and comment activity, and instant auto-approved comments."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=JetBrains+Mono:wght@600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=JetBrains+Mono:wght@600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -28,29 +28,28 @@
       @keyframes commentFlashIn {
         0% {
           opacity: 0;
-          transform: translateY(-22px) scale(0.97);
+          transform: translateY(-18px) scale(0.98);
           background-color: #a7f3d0;
-          box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.45);
+          box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.5);
         }
-        40% {
+        45% {
           opacity: 1;
           transform: translateY(0) scale(1.01);
           background-color: #d1fae5;
-          box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+          box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
         }
         100% {
           opacity: 1;
           transform: translateY(0) scale(1);
           background-color: #ffffff;
-          box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
         }
       }
 
       .comment-new-flash {
-        animation: commentFlashIn 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        animation: commentFlashIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
 
-      /* Hide scrollbar cleanly for projector presentation while retaining programmatic scroll */
       #comments-scroll-container::-webkit-scrollbar {
         width: 6px;
       }
@@ -63,11 +62,11 @@
       }
     </style>
   </head>
-  <body class="h-screen w-screen overflow-hidden bg-white text-gray-900">
-    <!-- PAUSED OVERLAY (shown only when wall_active === false) -->
+  <body class="h-screen w-screen overflow-hidden bg-[#eef1f5] text-[#0c2340] flex flex-col">
+    <!-- PAUSED OVERLAY (only when Admin turns Wall Active Off) -->
     <div
       id="wall-paused-overlay"
-      class="hidden fixed inset-0 z-50 bg-[#006a4e] text-white flex flex-col items-center justify-center p-8 text-center"
+      class="hidden fixed inset-0 z-50 bg-[#005d3f] text-white flex flex-col items-center justify-center p-8 text-center"
     >
       <img
         id="paused-logo"
@@ -82,133 +81,164 @@
       </p>
     </div>
 
-    <!-- MAIN 2-COLUMN 1920x1080 PROJECTOR LAYOUT -->
-    <div class="h-screen w-screen flex flex-col lg:flex-row overflow-hidden">
-      <!-- LEFT SIDE: 35% WIDTH, WHITE BACKGROUND -->
-      <aside class="w-full lg:w-[35%] h-auto lg:h-full bg-white flex flex-col justify-between items-center text-center px-6 py-6 xl:px-10 xl:py-10 border-b lg:border-b-0 lg:border-r border-gray-200 shrink-0">
-        <!-- Brand Header -->
-        <div class="flex items-center gap-3.5">
-          <img
-            id="wall-logo"
-            src="/src/assets/images/banbatt_emblem_logo_1797008020404.jpg"
-            alt="BANBATT Logo"
-            referrerpolicy="no-referrer"
-            class="w-12 h-12 xl:w-14 xl:h-14 rounded-full object-cover border border-gray-200 bg-white shrink-0"
-          />
-          <div class="text-left">
-            <p class="text-xl xl:text-2xl font-extrabold tracking-tight text-[#006a4e]">BANBATT</p>
-            <p class="text-xs xl:text-sm font-semibold text-gray-500">Live Event Wall</p>
-          </div>
-        </div>
+    <!-- TOP FULL-WIDTH DEEP GREEN BANNER -->
+    <header
+      id="wall-top-banner"
+      class="w-full px-6 py-3.5 xl:py-4 text-center text-white shadow-md shrink-0 flex flex-col items-center justify-center"
+      style="background: linear-gradient(180deg, #005d3f 0%, #004c33 100%);"
+    >
+      <!-- Compact Bangladesh Flag Icon -->
+      <div class="mb-1.5" aria-hidden="true">
+        <svg viewBox="0 0 40 24" class="w-9 h-5 rounded-sm shadow-sm border border-white/20">
+          <rect width="40" height="24" fill="#006a4e" />
+          <circle cx="18" cy="12" r="7.5" fill="#f42a41" />
+        </svg>
+      </div>
+      <h1
+        id="wall-welcome-heading"
+        class="text-2xl sm:text-3xl xl:text-4xl font-extrabold tracking-wide uppercase leading-tight"
+      >
+        WELCOME TO BANBATT
+      </h1>
+      <p class="mt-1 text-xs sm:text-sm xl:text-base font-medium text-emerald-100 tracking-wide">
+        Explore our gallery <span aria-hidden="true">•</span> Download photos <span aria-hidden="true">•</span> Share your experience
+      </p>
+    </header>
 
-        <!-- Dynamic QR Block -->
-        <div class="my-4 xl:my-6 flex flex-col items-center">
-          <div class="p-4 xl:p-5 rounded-3xl bg-white border-2 border-[#006a4e]/15 shadow-lg">
+    <!-- MIDDLE 2-COLUMN CONTENT AREA -->
+    <main class="flex-1 min-h-0 w-full max-w-[1860px] mx-auto px-4 py-3.5 xl:px-6 xl:py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 xl:gap-6">
+      <!-- LEFT COLUMN: SCAN ME + QR + LIVE ACTIVITY -->
+      <section class="lg:col-span-5 h-full min-h-0 bg-white rounded-2xl shadow-md border border-gray-200/80 p-4 xl:p-6 flex flex-col items-center justify-between text-center">
+        <!-- SCAN ME Title -->
+        <h2 class="text-2xl xl:text-4xl font-extrabold tracking-tight text-[#0c2340] uppercase">
+          SCAN ME
+        </h2>
+
+        <!-- Framed Green QR Container -->
+        <div
+          id="qr-frame-box"
+          class="w-full max-w-[340px] xl:max-w-[380px] rounded-xl p-3.5 xl:p-4 flex flex-col items-center shadow-md my-2"
+          style="background-color: #005d3f;"
+        >
+          <div class="bg-white rounded-2xl p-3 shadow-inner flex items-center justify-center">
             <img
               id="qr-code-img"
               src=""
               alt="Scan QR code to join BANBATT Live Wall"
               referrerpolicy="no-referrer"
-              class="w-48 h-48 sm:w-56 sm:h-56 lg:w-64 lg:h-64 xl:w-[310px] xl:h-[310px] object-contain block"
+              class="w-40 h-40 sm:w-48 sm:h-48 xl:w-64 xl:h-64 object-contain block"
             />
             <div
               id="qr-fallback"
-              class="hidden w-48 h-48 sm:w-56 sm:h-56 lg:w-64 lg:h-64 xl:w-[310px] xl:h-[310px] flex flex-col items-center justify-center bg-gray-50 rounded-xl p-4 text-gray-700"
+              class="hidden w-40 h-40 sm:w-48 sm:h-48 xl:w-64 xl:h-64 flex flex-col items-center justify-center bg-gray-50 rounded-xl p-3 text-gray-700"
             >
-              <span class="text-sm font-bold text-[#006a4e]">Join via Browser</span>
+              <span class="text-sm font-bold text-[#005d3f]">Join via Browser</span>
               <span id="qr-fallback-url" class="mt-2 text-xs font-mono break-all text-gray-600"></span>
             </div>
           </div>
-
-          <h1 class="mt-5 text-3xl xl:text-4xl font-extrabold tracking-tight text-gray-900">
-            SCAN TO JOIN
-          </h1>
-          <p class="mt-1.5 text-base xl:text-lg font-medium text-gray-600">
-            Scan QR to see photos &amp; comment
+          <p class="mt-2.5 text-[11px] xl:text-xs font-bold tracking-wider uppercase text-white">
+            SCAN THIS QR CODE WITH YOUR MOBILE PHONE
           </p>
         </div>
 
-        <!-- Big Stats Row -->
-        <div class="w-full max-w-md grid grid-cols-2 gap-4 pt-4 border-t border-gray-200">
-          <div class="py-2">
-            <p
-              id="wall-total-scans"
-              class="text-4xl xl:text-5xl font-extrabold text-[#006a4e] tabular-nums"
-              style="font-family: 'JetBrains Mono', monospace;"
-            >
-              0
-            </p>
-            <p class="mt-1 text-xs xl:text-sm font-semibold text-gray-500 uppercase tracking-wider">
-              Total Scans
-            </p>
+        <!-- LIVE ACTIVITY Block -->
+        <div class="w-full max-w-[440px]">
+          <div class="flex items-center justify-start mb-1.5">
+            <span class="inline-block bg-[#0c2340] text-white text-sm xl:text-base font-extrabold tracking-wider uppercase px-3 py-1 rounded-md">
+              LIVE ACTIVITY
+            </span>
           </div>
-          <div class="py-2 border-l border-gray-200">
-            <p
-              id="wall-total-comments"
-              class="text-4xl xl:text-5xl font-extrabold text-[#f42a41] tabular-nums"
-              style="font-family: 'JetBrains Mono', monospace;"
-            >
-              0
-            </p>
-            <p class="mt-1 text-xs xl:text-sm font-semibold text-gray-500 uppercase tracking-wider">
-              Total Comments
-            </p>
+          <div
+            class="w-full rounded-xl p-2.5 xl:p-3 grid grid-cols-2 gap-2.5 shadow-inner"
+            style="background-color: #0c4f37;"
+          >
+            <div class="rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 flex flex-col items-center justify-center">
+              <p class="text-[10px] xl:text-xs font-bold uppercase tracking-wider text-emerald-100">
+                UNIQUE VISITORS
+              </p>
+              <p
+                id="wall-total-scans"
+                class="mt-1 text-3xl xl:text-4xl font-extrabold text-[#f4c542] tabular-nums"
+                style="font-family: 'JetBrains Mono', monospace;"
+              >
+                0
+              </p>
+            </div>
+            <div class="rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 flex flex-col items-center justify-center">
+              <p class="text-[10px] xl:text-xs font-bold uppercase tracking-wider text-emerald-100">
+                TOTAL COMMENTS
+              </p>
+              <p
+                id="wall-total-comments"
+                class="mt-1 text-3xl xl:text-4xl font-extrabold text-[#f4c542] tabular-nums"
+                style="font-family: 'JetBrains Mono', monospace;"
+              >
+                0
+              </p>
+            </div>
           </div>
         </div>
-      </aside>
+      </section>
 
-      <!-- RIGHT SIDE: 65% WIDTH, DEEP GREEN BACKGROUND -->
-      <main
-        id="wall-right-panel"
-        class="w-full lg:w-[65%] flex-1 h-full flex flex-col overflow-hidden"
-        style="background-color: #006a4e;"
-      >
-        <!-- Top Header -->
-        <header class="px-6 py-5 xl:px-10 xl:py-7 border-b border-white/15 flex items-center justify-between gap-4 shrink-0">
-          <div class="flex items-center gap-3.5">
-            <span class="inline-flex w-4 h-4 rounded-full bg-[#f42a41] ring-4 ring-white/25 shrink-0" aria-hidden="true"></span>
-            <h2 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold tracking-tight text-white">
+      <!-- RIGHT COLUMN: DEEP NAVY LIVE COMMENTS PANEL -->
+      <section class="lg:col-span-7 h-full min-h-0 bg-[#0c2340] rounded-2xl shadow-lg flex flex-col overflow-hidden">
+        <!-- Header -->
+        <div class="px-6 py-4 xl:px-7 xl:py-5 border-b border-white/10 flex items-center justify-between gap-4 shrink-0">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex w-3.5 h-3.5 rounded-full bg-[#f42a41] ring-4 ring-white/15 shrink-0" aria-hidden="true"></span>
+            <h2 class="text-xl sm:text-2xl xl:text-3xl font-extrabold tracking-wide text-white uppercase">
               LIVE COMMENTS
             </h2>
           </div>
-          <p id="wall-approved-counter" class="text-sm xl:text-base font-semibold text-emerald-100 tabular-nums whitespace-nowrap">
-            0 Approved
-          </p>
-        </header>
+          <span id="wall-approved-counter" class="text-xs xl:text-sm font-semibold text-slate-300 tabular-nums whitespace-nowrap">
+            0 Live
+          </span>
+        </div>
 
-        <!-- Scrollable Approved Comments Stream -->
+        <!-- Scrollable White Comment Cards -->
         <div
           id="comments-scroll-container"
-          class="flex-1 overflow-y-auto px-6 py-6 xl:px-10 xl:py-8 space-y-5"
+          class="flex-1 min-h-0 overflow-y-auto px-5 py-4 xl:px-7 xl:py-5 space-y-3.5"
         >
-          <div id="comments-list" class="space-y-5"></div>
+          <div id="comments-list" class="space-y-3.5"></div>
 
           <div
             id="comments-empty"
-            class="hidden h-full min-h-[260px] flex flex-col items-center justify-center text-center text-white/85 px-6"
+            class="hidden h-full min-h-[220px] flex flex-col items-center justify-center text-center text-white/80 px-6"
           >
-            <p class="text-2xl xl:text-3xl font-bold">Waiting for first comment...</p>
-            <p class="mt-2 text-base xl:text-lg text-emerald-100">
-              Scan the QR code to share your greeting on the big screen
+            <p class="text-xl xl:text-2xl font-bold">Waiting for first comment...</p>
+            <p class="mt-2 text-sm xl:text-base text-slate-300">
+              Scan the QR code to share your greeting live on screen
             </p>
           </div>
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM FULL-WIDTH NAVY FOOTER BAR -->
+    <footer class="w-full px-6 py-2.5 xl:py-3 bg-[#0c2340] text-white text-center shrink-0">
+      <p class="text-sm sm:text-base xl:text-lg font-extrabold tracking-wider uppercase">
+        BANBATT — SHARING MEMORIES TOGETHER
+      </p>
+    </footer>
 
     <script type="module">
       // =========================================================================
-      // PASTE YOUR FIREBASE CONFIG BELOW WHEN DEPLOYING WITH FIREBASE
-      // Leave as "PASTE_HERE" to run immediately in Local Live Sync Mode
+      // FIREBASE CONFIG: Automatically populated from Cloudflare Variables & Secrets
+      // during `npm run build` (or paste directly below for manual static hosting).
       // =========================================================================
-      const firebaseConfig = {
-        apiKey: "PASTE_HERE",
-        authDomain: "PASTE_HERE",
-        projectId: "PASTE_HERE",
-        storageBucket: "PASTE_HERE",
-        messagingSenderId: "PASTE_HERE",
-        appId: "PASTE_HERE"
-      };
+      const injectedConfig = window.__BANBATT_FIREBASE_CONFIG__;
+      const firebaseConfig =
+        injectedConfig && injectedConfig.apiKey && injectedConfig.apiKey !== "PASTE_HERE"
+          ? injectedConfig
+          : {
+              apiKey: "PASTE_HERE",
+              authDomain: "PASTE_HERE",
+              projectId: "PASTE_HERE",
+              storageBucket: "PASTE_HERE",
+              messagingSenderId: "PASTE_HERE",
+              appId: "PASTE_HERE"
+            };
 
       const STORE_PREFIX = "banbatt_live_wall_v1_";
       const SYNC_CHANNEL = "banbatt_live_wall_sync";
@@ -222,7 +252,8 @@
 
       const state = {
         settings: {
-          header_color: "#006A4E",
+          welcome_text: "WELCOME TO BANBATT",
+          header_color: "#005d3f",
           logo_url: DEFAULT_LOGO,
           wall_active: true
         },
@@ -275,7 +306,7 @@
         try {
           localStorage.setItem(STORE_PREFIX + key, JSON.stringify(val));
         } catch {
-          // Ignore quota issues
+          // Ignore
         }
       }
 
@@ -297,41 +328,39 @@
 
       function renderWall() {
         const s = state.settings;
-        const rightPanel = document.getElementById("wall-right-panel");
-        rightPanel.style.backgroundColor = s.header_color || "#006A4E";
+        const headerColor = s.header_color || "#005d3f";
+        document.getElementById("wall-top-banner").style.background = headerColor;
+        document.getElementById("qr-frame-box").style.backgroundColor = headerColor;
+        document.getElementById("wall-welcome-heading").textContent =
+          s.welcome_text || "WELCOME TO BANBATT";
 
         const pausedOverlay = document.getElementById("wall-paused-overlay");
-        pausedOverlay.style.backgroundColor = s.header_color || "#006A4E";
+        pausedOverlay.style.backgroundColor = headerColor;
         if (s.wall_active === false) {
           pausedOverlay.classList.remove("hidden");
         } else {
           pausedOverlay.classList.add("hidden");
         }
 
+        const pausedLogo = document.getElementById("paused-logo");
         const logoUrl = s.logo_url || DEFAULT_LOGO;
-        for (const id of ["wall-logo", "paused-logo"]) {
-          const img = document.getElementById(id);
-          if (img && img.getAttribute("src") !== logoUrl) {
-            img.src = logoUrl;
-          }
-          img.onerror = () => {
-            img.src = DEFAULT_LOGO;
-          };
+        if (pausedLogo && pausedLogo.getAttribute("src") !== logoUrl) {
+          pausedLogo.src = logoUrl;
         }
 
-        // Approved comments newest first
-        const approved = state.comments
+        // Show all auto-approved (or non-rejected) comments newest first
+        const visibleComments = state.comments
           .filter((c) => c.status === "approved")
           .sort((a, b) => normalizeTimestamp(b.created_at) - normalizeTimestamp(a.created_at));
 
         document.getElementById("wall-total-scans").textContent = String(state.scans.length);
-        document.getElementById("wall-total-comments").textContent = String(approved.length);
-        document.getElementById("wall-approved-counter").textContent = `${approved.length} Approved`;
+        document.getElementById("wall-total-comments").textContent = String(visibleComments.length);
+        document.getElementById("wall-approved-counter").textContent = `${visibleComments.length} Live`;
 
         const listEl = document.getElementById("comments-list");
         const emptyEl = document.getElementById("comments-empty");
 
-        if (approved.length === 0) {
+        if (visibleComments.length === 0) {
           listEl.innerHTML = "";
           emptyEl.classList.remove("hidden");
           state.firstRenderDone = true;
@@ -340,32 +369,26 @@
         emptyEl.classList.add("hidden");
 
         let hasBrandNew = false;
-        listEl.innerHTML = approved
+        listEl.innerHTML = visibleComments
           .map((c) => {
             const isNew = state.firstRenderDone && !state.seenApprovedIds.has(c.id);
             if (isNew) hasBrandNew = true;
             state.seenApprovedIds.add(c.id);
 
-            const langLabel = (c.language || "en").toUpperCase();
+            const author = (c.name || "Guest").trim();
             return `
               <article
-                class="bg-white text-gray-900 rounded-2xl p-6 xl:p-7 shadow-xl ${
+                class="bg-white text-[#0c2340] rounded-xl px-5 py-3.5 xl:px-6 xl:py-4 shadow-md ${
                   isNew ? "comment-new-flash" : ""
                 }"
               >
-                <div class="flex items-baseline justify-between gap-4 mb-2.5">
-                  <h3 class="text-xl xl:text-2xl font-extrabold text-[#006a4e] truncate">
-                    ${escapeHtml(c.name || "Guest")}
-                  </h3>
-                  <div class="text-xs xl:text-sm font-medium text-gray-500 tabular-nums whitespace-nowrap shrink-0">
-                    <span>${escapeHtml(formatTime(c.created_at))}</span>
-                    <span aria-hidden="true"> · </span>
-                    <span>${escapeHtml(langLabel)}</span>
-                  </div>
-                </div>
-                <p class="text-2xl xl:text-3xl font-semibold text-gray-900 leading-snug break-words">
+                <p class="text-lg sm:text-xl xl:text-2xl font-semibold text-[#0c2340] leading-snug break-words">
                   ${escapeHtml(c.message)}
                 </p>
+                <div class="mt-1.5 flex items-center justify-between text-xs xl:text-sm font-medium text-slate-500">
+                  <span class="font-bold text-[#005d3f]">${escapeHtml(author)}</span>
+                  <span class="tabular-nums">${escapeHtml(formatTime(c.created_at))}</span>
+                </div>
               </article>
             `;
           })
@@ -443,7 +466,7 @@
           });
         }
 
-        // Gentle auto-scroll when approved comments exceed viewport height
+        // Gentle auto-scroll when comments overflow vertically
         const scroller = document.getElementById("comments-scroll-container");
         scroller.addEventListener("mouseenter", () => {
           state.autoScrollPaused = true;

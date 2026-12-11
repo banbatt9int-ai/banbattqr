@@ -415,17 +415,21 @@
 
     <script type="module">
       // =========================================================================
-      // PASTE YOUR FIREBASE CONFIG BELOW WHEN DEPLOYING WITH FIREBASE
-      // Leave as "PASTE_HERE" to run immediately in Local Live Sync Mode
+      // FIREBASE CONFIG: Automatically populated from Cloudflare Variables & Secrets
+      // during `npm run build` (or paste directly below for manual static hosting).
       // =========================================================================
-      const firebaseConfig = {
-        apiKey: "PASTE_HERE",
-        authDomain: "PASTE_HERE",
-        projectId: "PASTE_HERE",
-        storageBucket: "PASTE_HERE",
-        messagingSenderId: "PASTE_HERE",
-        appId: "PASTE_HERE"
-      };
+      const injectedConfig = window.__BANBATT_FIREBASE_CONFIG__;
+      const firebaseConfig =
+        injectedConfig && injectedConfig.apiKey && injectedConfig.apiKey !== "PASTE_HERE"
+          ? injectedConfig
+          : {
+              apiKey: "PASTE_HERE",
+              authDomain: "PASTE_HERE",
+              projectId: "PASTE_HERE",
+              storageBucket: "PASTE_HERE",
+              messagingSenderId: "PASTE_HERE",
+              appId: "PASTE_HERE"
+            };
 
       const STORE_PREFIX = "banbatt_live_wall_v1_";
       const SYNC_CHANNEL = "banbatt_live_wall_sync";
@@ -519,10 +523,10 @@
         {
           id: "sent_pending",
           key: "sent_pending",
-          en: "Sent! Waiting for approval",
-          bn: "পাঠানো হয়েছে! অনুমোদনের অপেক্ষায়",
-          ar: "تم الإرسال! بانتظار الموافقة",
-          zh: "已发送！等待审核"
+          en: "Sent! Live on screen now",
+          bn: "পাঠানো হয়েছে! এখনই লাইভ স্ক্রিনে দেখা যাচ্ছে",
+          ar: "تم الإرسال! يظهر الآن على الشاشة",
+          zh: "已发送！已实时显示在大屏幕上"
         },
         {
           id: "empty_comment_error",
@@ -667,7 +671,7 @@
           name: "Guest",
           message: "Proud to celebrate Bangladesh hospitality and unity together.",
           language: "en",
-          status: "pending",
+          status: "approved",
           created_at: Date.now() - 60000
         }
       ];
@@ -1111,7 +1115,7 @@
               name: safeName,
               message: safeMsg,
               language: state.lang,
-              status: "pending",
+              status: "approved",
               created_at: serverTimestamp()
             });
           } catch (err) {
@@ -1127,7 +1131,7 @@
             name: safeName,
             message: safeMsg,
             language: state.lang,
-            status: "pending",
+            status: "approved",
             created_at: Date.now()
           });
           writeLocal("comments", comments);
@@ -1138,10 +1142,11 @@
 
         nameEl.value = "";
         msgEl.value = "";
-        fbEl.textContent = t("sent_pending", "Sent! Waiting for approval");
+        const liveMsg = t("sent_pending", "Sent! Live on screen now");
+        fbEl.textContent = liveMsg;
         fbEl.classList.add("text-emerald-700");
         setTimeout(() => {
-          if (fbEl.textContent === t("sent_pending", "Sent! Waiting for approval")) {
+          if (fbEl.textContent === liveMsg) {
             fbEl.textContent = "";
           }
         }, 5000);
