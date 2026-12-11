@@ -1,0 +1,11 @@
+# Cloudflare Pages configuration
+# Deploy via Git integration (Build command: npm run build, Output dir: dist)
+# or CLI: npm run build && npx wrangler pages deploy dist
+
+name = "banbatt-live-wall"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "./dist"
+
+[[kv_namespaces]]
+binding = "banbatt9qr"
+id = "4e12c7b6ec1248bf8d99d32e1ab90358"
