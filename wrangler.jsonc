@@ -13,10 +13,10 @@
   },
 
   // Add this to your wrangler.jsonc
-  "kv_namespaces": [
+  "banbatt9qr": [
     {
       "binding": "KV",
-      "id": "8c205530a1654fd5ac7f4be054fbc1ef",
+      "id": "4e12c7b6ec1248bf8d99d32e1ab90358",
       
       // Optional: preview_id used when running `wrangler dev` for local dev
       "preview_id": "<ID_OF_PREVIEW_KV_NAMESPACE_FOR_LOCAL_DEVELOPMENT>"
