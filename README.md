@@ -4,9 +4,9 @@ Live event photo gallery, multi-language visitor comment wall, 1920x1080 project
 
 ## Included Pages
 
-- `index.html` — Visitor Mobile Page (2-second Bangladesh flag welcome animation → direct entry to main gallery & comment boxes, plus header language switcher)
-- `wall.html` — Projector Live Wall (`1920x1080` split layout with dynamic QR code & real-time approved comments)
-- `admin.html` — Admin Control Panel (comment moderation, Cloudinary photo upload + auto-translation, language manager, live theme editor)
+- `index.html` — Visitor Mobile Page (2-second Bangladesh flag welcome animation → direct entry to main gallery & auto-approved live comment boxes, plus header language switcher)
+- `wall.html` — Projector Live Wall (`1920x1080` split layout with dynamic QR code & real-time auto-approved comments)
+- `admin.html` — Admin Control Panel (live comment hide/delete moderation, Cloudinary photo upload + auto-translation, language manager, live theme editor)
 
 ---
 
@@ -53,13 +53,9 @@ For live multi-device sync across mobile visitors, projector screen, and admin:
 1. Create a Firebase project at https://console.firebase.google.com/
 2. Enable **Authentication → Email/Password** and add your single Admin user.
 3. Enable **Cloud Firestore** and publish the security rules from `README.txt`.
-4. Open **Cloudflare Pages → Your Project → Settings → Variables and secrets** and add these Build Variables (from your Firebase Web App config):
-   - `VITE_FIREBASE_API_KEY`
-   - `VITE_FIREBASE_AUTH_DOMAIN`
-   - `VITE_FIREBASE_PROJECT_ID`
-   - `VITE_FIREBASE_STORAGE_BUCKET`
-   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
-   - `VITE_FIREBASE_APP_ID`
-   *(Alternatively, you can add a single `VITE_FIREBASE_CONFIG` JSON variable with your full config object.)*
-5. Trigger a **Retry deployment** (or push a commit to GitHub) so `npm run build` injects the config into `index.html`, `wall.html`, and `admin.html`.
+4. Open **Cloudflare Pages → Your Project → Settings → Variables and secrets** and add your Firebase Web App config using **either**:
+   - Individual variables (`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` — or `FIREBASE_*` / `apiKey`, `projectId`, etc.), **OR**
+   - A single variable (`VITE_FIREBASE_CONFIG`, `FIREBASE_CONFIG`, or `firebaseConfig`) containing your JSON or Firebase config object.
+5. Trigger a **Retry deployment** (or push a commit to GitHub) so `npm run build` injects `window.__BANBATT_FIREBASE_CONFIG__` into `index.html`, `wall.html`, and `admin.html`.
+6. Sign in at `/admin.html` and click **Initialize Firestore Defaults** if starting with an empty Firestore database.
 

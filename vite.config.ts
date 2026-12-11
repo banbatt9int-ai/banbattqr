@@ -5,25 +5,117 @@ import path from 'path';
 import {defineConfig, loadEnv} from 'vite';
 
 export default defineConfig(({mode}) => {
-  const env = loadEnv(mode, process.cwd(), '');
+  const loadedEnv = loadEnv(mode, process.cwd(), '');
+  const env: Record<string, string | undefined> = {...process.env, ...loadedEnv};
 
   let parsedJsonConfig: Record<string, string> = {};
-  const rawJson = env.VITE_FIREBASE_CONFIG || env.FIREBASE_CONFIG;
+  const rawJson =
+    env.VITE_FIREBASE_CONFIG ||
+    env.FIREBASE_CONFIG ||
+    env.firebaseConfig ||
+    env.FIREBASE_WEB_CONFIG ||
+    env.NEXT_PUBLIC_FIREBASE_CONFIG ||
+    env.REACT_APP_FIREBASE_CONFIG;
+
   if (rawJson) {
+    const trimmed = rawJson.trim();
     try {
-      parsedJsonConfig = JSON.parse(rawJson);
+      parsedJsonConfig = JSON.parse(trimmed);
     } catch {
-      parsedJsonConfig = {};
+      // Fallback: support JS object snippet pasted from Firebase Console (e.g. { apiKey: "...", projectId: "..." })
+      for (const key of [
+        'apiKey',
+        'authDomain',
+        'projectId',
+        'storageBucket',
+        'messagingSenderId',
+        'appId',
+      ]) {
+        const match = trimmed.match(new RegExp(`${key}\\s*[:=]\\s*["']([^"']+)["']`));
+        if (match?.[1]) {
+          parsedJsonConfig[key] = match[1].trim();
+        }
+      }
     }
   }
 
+  const pick = (...keys: string[]): string | undefined => {
+    for (const k of keys) {
+      const val = env[k];
+      if (val && val.trim() && val.trim() !== 'PASTE_HERE') {
+        return val.trim();
+      }
+    }
+    return undefined;
+  };
+
   const cfFirebaseConfig = {
-    apiKey: env.VITE_FIREBASE_API_KEY || env.FIREBASE_API_KEY || parsedJsonConfig.apiKey || 'PASTE_HERE',
-    authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || env.FIREBASE_AUTH_DOMAIN || parsedJsonConfig.authDomain || 'PASTE_HERE',
-    projectId: env.VITE_FIREBASE_PROJECT_ID || env.FIREBASE_PROJECT_ID || parsedJsonConfig.projectId || 'PASTE_HERE',
-    storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || env.FIREBASE_STORAGE_BUCKET || parsedJsonConfig.storageBucket || 'PASTE_HERE',
-    messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || env.FIREBASE_MESSAGING_SENDER_ID || parsedJsonConfig.messagingSenderId || 'PASTE_HERE',
-    appId: env.VITE_FIREBASE_APP_ID || env.FIREBASE_APP_ID || parsedJsonConfig.appId || 'PASTE_HERE',
+    apiKey:
+      pick(
+        'VITE_FIREBASE_API_KEY',
+        'FIREBASE_API_KEY',
+        'NEXT_PUBLIC_FIREBASE_API_KEY',
+        'REACT_APP_FIREBASE_API_KEY',
+        'apiKey',
+        'API_KEY',
+      ) ||
+      parsedJsonConfig.apiKey ||
+      'PASTE_HERE',
+    authDomain:
+      pick(
+        'VITE_FIREBASE_AUTH_DOMAIN',
+        'FIREBASE_AUTH_DOMAIN',
+        'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN',
+        'REACT_APP_FIREBASE_AUTH_DOMAIN',
+        'authDomain',
+        'AUTH_DOMAIN',
+      ) ||
+      parsedJsonConfig.authDomain ||
+      'PASTE_HERE',
+    projectId:
+      pick(
+        'VITE_FIREBASE_PROJECT_ID',
+        'FIREBASE_PROJECT_ID',
+        'NEXT_PUBLIC_FIREBASE_PROJECT_ID',
+        'REACT_APP_FIREBASE_PROJECT_ID',
+        'projectId',
+        'PROJECT_ID',
+      ) ||
+      parsedJsonConfig.projectId ||
+      'PASTE_HERE',
+    storageBucket:
+      pick(
+        'VITE_FIREBASE_STORAGE_BUCKET',
+        'FIREBASE_STORAGE_BUCKET',
+        'NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET',
+        'REACT_APP_FIREBASE_STORAGE_BUCKET',
+        'storageBucket',
+        'STORAGE_BUCKET',
+      ) ||
+      parsedJsonConfig.storageBucket ||
+      'PASTE_HERE',
+    messagingSenderId:
+      pick(
+        'VITE_FIREBASE_MESSAGING_SENDER_ID',
+        'FIREBASE_MESSAGING_SENDER_ID',
+        'NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID',
+        'REACT_APP_FIREBASE_MESSAGING_SENDER_ID',
+        'messagingSenderId',
+        'MESSAGING_SENDER_ID',
+      ) ||
+      parsedJsonConfig.messagingSenderId ||
+      'PASTE_HERE',
+    appId:
+      pick(
+        'VITE_FIREBASE_APP_ID',
+        'FIREBASE_APP_ID',
+        'NEXT_PUBLIC_FIREBASE_APP_ID',
+        'REACT_APP_FIREBASE_APP_ID',
+        'appId',
+        'APP_ID',
+      ) ||
+      parsedJsonConfig.appId ||
+      'PASTE_HERE',
   };
 
   return {

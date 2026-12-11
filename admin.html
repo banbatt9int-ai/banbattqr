@@ -98,6 +98,11 @@
             Fill preview credentials
           </button>
         </div>
+
+        <div class="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+          <a href="/index.html" class="hover:text-gray-900 hover:underline">← Visitor Page</a>
+          <a href="/wall.html" class="hover:text-gray-900 hover:underline">Projector Wall →</a>
+        </div>
       </div>
     </section>
 
@@ -137,7 +142,6 @@
               class="nav-tab w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition-colors flex items-center justify-between"
             >
               <span>Comments</span>
-              <span id="nav-pending-count" class="text-xs font-mono tabular-nums text-amber-700 font-bold"></span>
             </button>
             <button
               type="button"
@@ -166,19 +170,15 @@
         <div class="p-4 border-t border-gray-200 space-y-2">
           <a
             href="/index.html"
-            target="_blank"
-            rel="noopener noreferrer"
             class="block w-full min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
           >
-            Open Visitor Page ↗
+            ← Visitor Page
           </a>
           <a
             href="/wall.html"
-            target="_blank"
-            rel="noopener noreferrer"
             class="block w-full min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
           >
-            Open Projector Wall ↗
+            Projector Wall →
           </a>
           <button
             id="btn-logout"
@@ -230,6 +230,8 @@
             <button type="button" data-tab="photos" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Photos</button>
             <button type="button" data-tab="languages" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Languages</button>
             <button type="button" data-tab="theme" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Theme &amp; Content</button>
+            <a href="/index.html" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200 flex items-center text-gray-700">Visitor Page</a>
+            <a href="/wall.html" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200 flex items-center text-gray-700">Projector Wall</a>
             <button id="btn-logout-mobile" type="button" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left text-red-700 border border-red-200">Sign Out</button>
           </div>
         </div>
@@ -241,6 +243,26 @@
           role="status"
           aria-live="polite"
         ></div>
+
+        <!-- Optional Firestore Defaults Bootstrapper (shown only if Firebase connected & empty) -->
+        <div
+          id="firebase-init-banner"
+          class="hidden mx-4 sm:mx-8 mt-4 px-5 py-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div>
+            <p class="text-sm font-bold text-emerald-950">Firebase Connected — Initialize Event Defaults</p>
+            <p class="text-xs text-emerald-800">
+              Your Firestore database is currently empty. Click to seed default languages, translations, theme settings, and sample gallery photos.
+            </p>
+          </div>
+          <button
+            id="btn-init-firestore"
+            type="button"
+            class="min-h-[40px] px-5 py-2 rounded-full text-xs font-bold text-white bg-[#006a4e] hover:brightness-110 whitespace-nowrap shrink-0"
+          >
+            Initialize Firestore Defaults
+          </button>
+        </div>
 
         <!-- TAB PANELS -->
         <main class="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-8">
@@ -261,35 +283,40 @@
                 <p id="kpi-photos" class="mt-2 text-3xl font-extrabold text-gray-900 tabular-nums font-mono">0</p>
               </div>
               <div class="bg-white rounded-2xl p-5 border border-gray-200">
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pending Comments</p>
-                <p id="kpi-pending" class="mt-2 text-3xl font-extrabold text-[#f42a41] tabular-nums font-mono">0</p>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Live Comments</p>
+                <p id="kpi-live" class="mt-2 text-3xl font-extrabold text-[#006a4e] tabular-nums font-mono">0</p>
               </div>
             </div>
 
-            <!-- Quick Pending Queue -->
+            <!-- Recent Live Comments -->
             <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
               <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between gap-4">
-                <h3 class="text-base font-bold text-gray-900">Pending Comments Queue</h3>
+                <div>
+                  <h3 class="text-base font-bold text-gray-900">Recent Live Comments</h3>
+                  <p class="text-xs text-gray-500">Visitor comments auto-approve and appear on the wall immediately</p>
+                </div>
                 <button
                   type="button"
                   onclick="window.switchTab('comments')"
                   class="text-xs font-semibold text-[#006a4e] hover:underline whitespace-nowrap"
                 >
-                  View All Comments →
+                  Manage All Comments →
                 </button>
               </div>
-              <div id="overview-pending-list" class="divide-y divide-gray-100"></div>
+              <div id="overview-live-list" class="divide-y divide-gray-100"></div>
             </div>
           </section>
 
           <!-- TAB: COMMENTS MODERATION -->
           <section id="tab-comments" class="tab-panel hidden space-y-5">
             <div class="bg-white rounded-2xl border border-gray-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex flex-wrap items-center gap-1.5 bg-gray-100 p-1 rounded-xl">
-                <button type="button" data-cfilter="all" class="cfilter-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">All</button>
-                <button type="button" data-cfilter="pending" class="cfilter-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">Pending</button>
-                <button type="button" data-cfilter="approved" class="cfilter-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">Approved</button>
-                <button type="button" data-cfilter="rejected" class="cfilter-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">Rejected</button>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5 bg-gray-100 p-1 rounded-xl w-fit">
+                  <button type="button" data-cfilter="all" class="cfilter-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">All</button>
+                  <button type="button" data-cfilter="approved" class="cfilter-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">Approved (Live)</button>
+                  <button type="button" data-cfilter="rejected" class="cfilter-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">Hidden</button>
+                </div>
+                <p class="text-xs text-gray-500">All visitor comments go live automatically (&lt;0.5s). Hide or delete any comment anytime.</p>
               </div>
               <input
                 id="comment-search"
@@ -753,7 +780,7 @@
           your_name: "आपका नाम (वैकल्पिक)",
           write_comment: "लाइव स्क्रीन के लिए अपनी टिप्पणी लिखें...",
           send_comment: "टिप्पणी भेजें",
-          sent_pending: "भेजा गया! स्वीकृति की प्रतीक्षा है",
+          sent_pending: "भेजा गया! अब लाइव स्क्रीन पर दिख रहा है",
           empty_comment_error: "कृपया भेजने से पहले एक टिप्पणी लिखें।",
           blocked_word_error: "कृपया टिप्पणियाँ शालीन और उचित रखें।",
           gallery_title: "कार्यक्रम फोटो गैलरी",
@@ -770,7 +797,7 @@
           your_name: "آپ کا نام (اختیاری)",
           write_comment: "لائیو اسکرین کے لیے اپنا تبصرہ لکھیں...",
           send_comment: "تبصرہ بھیجیں",
-          sent_pending: "بھیج دیا گیا! منظوری کا انتظار ہے",
+          sent_pending: "بھیج دیا گیا! اب لائیو اسکرین پر موجود ہے",
           empty_comment_error: "براہ کرم بھیجنے سے پہلے تبصرہ لکھیں۔",
           blocked_word_error: "براہ کرم شائستہ اور مناسب تبصرے لکھیں۔",
           gallery_title: "تقریب کی تصویری گیلری",
@@ -787,7 +814,7 @@
           your_name: "Votre nom (Optionnel)",
           write_comment: "Écrivez votre commentaire pour l'écran en direct...",
           send_comment: "Envoyer",
-          sent_pending: "Envoyé ! En attente d'approbation",
+          sent_pending: "Envoyé ! Affiché en direct à l'écran",
           empty_comment_error: "Veuillez écrire un commentaire avant d'envoyer.",
           blocked_word_error: "Veuillez garder des commentaires respectueux.",
           gallery_title: "Galerie photo de l'événement",
@@ -804,7 +831,7 @@
           your_name: "Tu nombre (Opcional)",
           write_comment: "Escribe tu comentario para la pantalla en vivo...",
           send_comment: "Enviar comentario",
-          sent_pending: "¡Enviado! Esperando aprobación",
+          sent_pending: "¡Enviado! Ya está en vivo en la pantalla",
           empty_comment_error: "Por favor escribe un comentario antes de enviar.",
           blocked_word_error: "Por favor mantén comentarios respetuosos.",
           gallery_title: "Galería de fotos del evento",
@@ -821,7 +848,7 @@
           your_name: "Ihr Name (Optional)",
           write_comment: "Schreiben Sie Ihren Kommentar für die Leinwand...",
           send_comment: "Kommentar senden",
-          sent_pending: "Gesendet! Wartet auf Freigabe",
+          sent_pending: "Gesendet! Jetzt live auf dem Bildschirm",
           empty_comment_error: "Bitte schreiben Sie vor dem Senden einen Kommentar.",
           blocked_word_error: "Bitte bleiben Sie respektvoll.",
           gallery_title: "Event-Fotogalerie",
@@ -838,7 +865,7 @@
           your_name: "お名前（任意）",
           write_comment: "スクリーンに表示するコメントを入力...",
           send_comment: "コメントを送信",
-          sent_pending: "送信しました！承認待ちです",
+          sent_pending: "送信しました！スクリーンに表示されています",
           empty_comment_error: "送信する前にコメントを入力してください。",
           blocked_word_error: "適切な表現をご使用ください。",
           gallery_title: "イベントフォトギャラリー",
@@ -855,7 +882,7 @@
           your_name: "이름 (선택 사항)",
           write_comment: "대형 화면에 표시할 댓글을 작성하세요...",
           send_comment: "댓글 보내기",
-          sent_pending: "전송됨! 승인 대기 중",
+          sent_pending: "전송됨! 지금 대형 화면에 실시간 표시됩니다",
           empty_comment_error: "보내기 전에 댓글을 입력해 주세요.",
           blocked_word_error: "건전하고 정중한 댓글을 작성해 주세요.",
           gallery_title: "행사 사진 갤러리",
@@ -872,7 +899,7 @@
           your_name: "Adınız (İsteğe Bağlı)",
           write_comment: "Canlı ekran için yorumunuzu yazın...",
           send_comment: "Yorum Gönder",
-          sent_pending: "Gönderildi! Onay bekleniyor",
+          sent_pending: "Gönderildi! Şu an canlı ekranda",
           empty_comment_error: "Lütfen göndermeden önce bir yorum yazın.",
           blocked_word_error: "Lütfen saygılı yorumlar yazın.",
           gallery_title: "Etkinlik Fotoğraf Galerisi",
@@ -1119,12 +1146,11 @@
       };
 
       function renderOverviewAndKpis() {
-        const pending = state.comments.filter((c) => c.status === "pending");
+        const liveComments = state.comments.filter((c) => c.status !== "rejected");
         document.getElementById("kpi-scans").textContent = String(state.scans.length);
         document.getElementById("kpi-comments").textContent = String(state.comments.length);
         document.getElementById("kpi-photos").textContent = String(state.photos.length);
-        document.getElementById("kpi-pending").textContent = String(pending.length);
-        document.getElementById("nav-pending-count").textContent = pending.length > 0 ? String(pending.length) : "";
+        document.getElementById("kpi-live").textContent = String(liveComments.length);
 
         const wallBtn = document.getElementById("btn-quick-wall-toggle");
         if (state.settings.wall_active === false) {
@@ -1137,32 +1163,32 @@
             "min-h-[42px] px-4 py-2 rounded-full text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 whitespace-nowrap shrink-0";
         }
 
-        const queueEl = document.getElementById("overview-pending-list");
-        const sortedPending = [...pending].sort(
+        const queueEl = document.getElementById("overview-live-list");
+        const sortedLive = [...liveComments].sort(
           (a, b) => normalizeTimestamp(b.created_at) - normalizeTimestamp(a.created_at)
         );
-        if (sortedPending.length === 0) {
-          queueEl.innerHTML = `<div class="p-8 text-center text-sm text-gray-500">All caught up — no pending comments awaiting moderation.</div>`;
+        if (sortedLive.length === 0) {
+          queueEl.innerHTML = `<div class="p-8 text-center text-sm text-gray-500">No live comments yet. Visitor messages appear here automatically as soon as they are sent.</div>`;
           return;
         }
-        queueEl.innerHTML = sortedPending.slice(0, 6).map(renderCommentRowHtml).join("");
+        queueEl.innerHTML = sortedLive.slice(0, 6).map(renderCommentRowHtml).join("");
         bindCommentActionButtons(queueEl);
       }
 
       function renderCommentRowHtml(c) {
+        const effectiveStatus = c.status === "rejected" ? "rejected" : "approved";
         const statusColors = {
-          pending: "text-amber-700",
           approved: "text-emerald-700",
           rejected: "text-red-700"
         };
-        const statusText = (c.status || "pending").toUpperCase();
+        const statusText = effectiveStatus === "rejected" ? "HIDDEN" : "LIVE";
         return `
           <div class="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-gray-50/70 transition-colors">
             <div class="space-y-1 min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500">
                 <span class="font-bold text-sm text-gray-900">${escapeHtml(c.name || "Guest")}</span>
                 <span aria-hidden="true">·</span>
-                <span class="font-semibold ${statusColors[c.status] || "text-gray-600"}">${escapeHtml(statusText)}</span>
+                <span class="font-semibold ${statusColors[effectiveStatus]}">${escapeHtml(statusText)}</span>
                 <span aria-hidden="true">·</span>
                 <span>${escapeHtml((c.language || "en").toUpperCase())}</span>
                 <span aria-hidden="true">·</span>
@@ -1172,18 +1198,13 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
               ${
-                c.status !== "approved"
+                effectiveStatus === "rejected"
                   ? `<button type="button" data-caction="approve" data-cid="${escapeHtml(
                       c.id
-                    )}" class="min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#006a4e] text-white hover:brightness-110 whitespace-nowrap">Approve</button>`
-                  : ""
-              }
-              ${
-                c.status !== "rejected"
-                  ? `<button type="button" data-caction="reject" data-cid="${escapeHtml(
+                    )}" class="min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#006a4e] text-white hover:brightness-110 whitespace-nowrap">Show on Wall</button>`
+                  : `<button type="button" data-caction="reject" data-cid="${escapeHtml(
                       c.id
-                    )}" class="min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-300 text-amber-800 hover:bg-amber-50 whitespace-nowrap">Reject</button>`
-                  : ""
+                    )}" class="min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-300 text-amber-800 hover:bg-amber-50 whitespace-nowrap">Hide</button>`
               }
               <button type="button" data-caction="delete" data-cid="${escapeHtml(
                 c.id
@@ -1213,7 +1234,11 @@
 
         const term = state.commentSearch.trim().toLowerCase();
         const filtered = state.comments
-          .filter((c) => state.commentFilter === "all" || c.status === state.commentFilter)
+          .filter((c) => {
+            if (state.commentFilter === "all") return true;
+            if (state.commentFilter === "rejected") return c.status === "rejected";
+            return c.status !== "rejected";
+          })
           .filter(
             (c) =>
               !term ||
@@ -1457,7 +1482,7 @@
           notifySync("comments");
           renderAll();
         }
-        showToast(newStatus === "approved" ? "Comment approved — now live on projector wall!" : "Comment rejected.");
+        showToast(newStatus === "approved" ? "Comment restored — now live on projector wall!" : "Comment hidden from projector wall.");
       }
 
       async function handlePhotoAction(pid, action) {
@@ -1998,9 +2023,36 @@
         renderAll();
       }
 
+      async function seedFirestoreDefaults() {
+        if (!isFirebaseConfigured || !fbContext) return;
+        const btn = document.getElementById("btn-init-firestore");
+        btn.disabled = true;
+        btn.textContent = "Initializing...";
+        try {
+          const { doc, setDoc } = fbContext.fs;
+          await setDoc(doc(fbContext.db, "settings", "main"), DEFAULT_SETTINGS, { merge: true });
+          for (const lang of DEFAULT_LANGUAGES) {
+            await setDoc(doc(fbContext.db, "languages", lang.id), lang, { merge: true });
+          }
+          for (const row of DEFAULT_TRANSLATIONS) {
+            await setDoc(doc(fbContext.db, "translations", row.id), row, { merge: true });
+          }
+          document.getElementById("firebase-init-banner").classList.add("hidden");
+          showToast("Firestore defaults initialized!");
+        } catch (err) {
+          showToast("Failed to initialize Firestore: " + (err.message || "Check permissions"), "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Initialize Firestore Defaults";
+        }
+      }
+
+      document.getElementById("btn-init-firestore")?.addEventListener("click", seedFirestoreDefaults);
+
       async function bootAdmin() {
         if (isFirebaseConfigured) {
-          document.getElementById("admin-mode-label").textContent = "Firebase Live";
+          document.getElementById("admin-mode-label").textContent =
+            window.__BANBATT_FIREBASE_CONFIG__?.apiKey ? "Firebase Live (Cloudflare Env)" : "Firebase Live";
           const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
           const authMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
           const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
@@ -2023,6 +2075,12 @@
               });
               fsMod.onSnapshot(fsMod.collection(db, "languages"), (snap) => {
                 state.languages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                const initBanner = document.getElementById("firebase-init-banner");
+                if (state.languages.length === 0) {
+                  initBanner.classList.remove("hidden");
+                } else {
+                  initBanner.classList.add("hidden");
+                }
                 renderAll();
               });
               fsMod.onSnapshot(fsMod.collection(db, "translations"), (snap) => {
