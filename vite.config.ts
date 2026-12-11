@@ -118,6 +118,21 @@ export default defineConfig(({mode}) => {
       'PASTE_HERE',
   };
 
+  const cfCloudinaryConfig = {
+    cloudName:
+      pick(
+        'CLOUDINARY_CLOUD_NAME',
+        'VITE_CLOUDINARY_CLOUD_NAME',
+        'NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME',
+      ) || '',
+    uploadPreset:
+      pick(
+        'VITE_CLOUDINARY_UPLOAD_PRESET',
+        'CLOUDINARY_UPLOAD_PRESET',
+        'NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET',
+      ) || '',
+  };
+
   return {
     plugins: [
       react(),
@@ -125,11 +140,21 @@ export default defineConfig(({mode}) => {
       {
         name: 'inject-cloudflare-firebase-env',
         transformIndexHtml(html: string): string {
-          if (!cfFirebaseConfig.apiKey || cfFirebaseConfig.apiKey === 'PASTE_HERE') {
+          const scripts: string[] = [];
+          if (cfFirebaseConfig.apiKey && cfFirebaseConfig.apiKey !== 'PASTE_HERE') {
+            scripts.push(
+              `<script>window.__BANBATT_FIREBASE_CONFIG__ = ${JSON.stringify(cfFirebaseConfig)};</script>`,
+            );
+          }
+          if (cfCloudinaryConfig.cloudName || cfCloudinaryConfig.uploadPreset) {
+            scripts.push(
+              `<script>window.__BANBATT_CLOUDINARY_CONFIG__ = ${JSON.stringify(cfCloudinaryConfig)};</script>`,
+            );
+          }
+          if (scripts.length === 0) {
             return html;
           }
-          const safeScript = `<script>window.__BANBATT_FIREBASE_CONFIG__ = ${JSON.stringify(cfFirebaseConfig)};</script>`;
-          return html.replace('</head>', `  ${safeScript}\n  </head>`);
+          return html.replace('</head>', `  ${scripts.join('\n  ')}\n  </head>`);
         },
       },
       // Copies src/assets into dist/ so root-relative URLs like
