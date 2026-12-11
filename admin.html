@@ -1,0 +1,2110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BANBATT Live Wall — Admin Panel</title>
+    <meta
+      name="description"
+      content="Admin control panel for BANBATT Live Wall: moderate comments, manage photos, configure languages and translations, and customize event theme."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        font-family: 'Plus Jakarta Sans', 'Hind Siliguri', 'Noto Naskh Arabic', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-[#f6f7f5] text-gray-900">
+    <!-- LOGIN SCREEN -->
+    <section
+      id="login-screen"
+      class="min-h-screen flex items-center justify-center p-5 bg-[#006a4e]"
+    >
+      <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-7 sm:p-8 border border-black/5">
+        <div class="flex items-center gap-3.5 mb-6">
+          <img
+            src="/src/assets/images/banbatt_emblem_logo_1797008020404.jpg"
+            alt="BANBATT Emblem"
+            referrerpolicy="no-referrer"
+            class="w-12 h-12 rounded-full object-cover border border-gray-200 bg-white shrink-0"
+          />
+          <div>
+            <h1 class="text-xl font-extrabold text-gray-900">BANBATT Admin</h1>
+            <p class="text-xs font-medium text-gray-500">Live Wall Control Center</p>
+          </div>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-email" class="block text-xs font-semibold text-gray-700 mb-1.5">
+              Admin Email
+            </label>
+            <input
+              id="login-email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="admin@banbatt.org"
+              class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]"
+            />
+          </div>
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-gray-700 mb-1.5">
+              Password
+            </label>
+            <input
+              id="login-password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Enter password"
+              class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]"
+            />
+          </div>
+
+          <p id="login-error" class="hidden text-xs font-semibold text-red-600" role="alert"></p>
+
+          <button
+            type="submit"
+            class="w-full min-h-[46px] rounded-full font-bold text-sm text-white bg-[#f42a41] hover:brightness-110 active:scale-[0.99] transition-all shadow-sm"
+          >
+            Sign In to Dashboard
+          </button>
+        </form>
+
+        <div id="local-auth-hint" class="hidden mt-6 pt-5 border-t border-gray-200 text-xs text-gray-600 space-y-2">
+          <p class="font-semibold text-gray-800">Local Preview Mode Active</p>
+          <p>
+            Email: <code class="font-mono bg-gray-100 px-1.5 py-0.5 rounded">admin@banbatt.org</code>
+            <br />
+            Password: <code class="font-mono bg-gray-100 px-1.5 py-0.5 rounded">banbatt2026</code>
+          </p>
+          <button
+            id="btn-fill-demo"
+            type="button"
+            class="text-xs font-semibold text-[#006a4e] hover:underline"
+          >
+            Fill preview credentials
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD SHELL -->
+    <div id="dashboard-screen" class="hidden min-h-screen flex flex-col lg:flex-row">
+      <!-- SIDEBAR -->
+      <aside
+        id="sidebar"
+        class="hidden lg:flex lg:w-64 bg-white border-r border-gray-200 flex-col justify-between shrink-0"
+      >
+        <div>
+          <div class="px-5 py-5 border-b border-gray-200 flex items-center gap-3">
+            <img
+              id="admin-sidebar-logo"
+              src="/src/assets/images/banbatt_emblem_logo_1797008020404.jpg"
+              alt="BANBATT"
+              referrerpolicy="no-referrer"
+              class="w-10 h-10 rounded-full object-cover border border-gray-200 bg-white shrink-0"
+            />
+            <div class="min-w-0">
+              <p class="font-extrabold text-sm text-gray-900 truncate">BANBATT Admin</p>
+              <p id="admin-mode-label" class="text-xs text-gray-500 truncate">Live Control</p>
+            </div>
+          </div>
+
+          <nav class="p-3 space-y-1" aria-label="Admin sections">
+            <button
+              type="button"
+              data-tab="overview"
+              class="nav-tab w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition-colors flex items-center justify-between"
+            >
+              <span>Overview</span>
+            </button>
+            <button
+              type="button"
+              data-tab="comments"
+              class="nav-tab w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition-colors flex items-center justify-between"
+            >
+              <span>Comments</span>
+              <span id="nav-pending-count" class="text-xs font-mono tabular-nums text-amber-700 font-bold"></span>
+            </button>
+            <button
+              type="button"
+              data-tab="photos"
+              class="nav-tab w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition-colors flex items-center justify-between"
+            >
+              <span>Photos</span>
+            </button>
+            <button
+              type="button"
+              data-tab="languages"
+              class="nav-tab w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition-colors flex items-center justify-between"
+            >
+              <span>Languages</span>
+            </button>
+            <button
+              type="button"
+              data-tab="theme"
+              class="nav-tab w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition-colors flex items-center justify-between"
+            >
+              <span>Theme &amp; Content</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="p-4 border-t border-gray-200 space-y-2">
+          <a
+            href="/index.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block w-full min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
+          >
+            Open Visitor Page ↗
+          </a>
+          <a
+            href="/wall.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block w-full min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
+          >
+            Open Projector Wall ↗
+          </a>
+          <button
+            id="btn-logout"
+            type="button"
+            class="w-full min-h-[42px] px-3.5 py-2 rounded-xl text-left text-xs font-semibold text-red-700 hover:bg-red-50 transition-colors"
+          >
+            Sign Out
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT AREA -->
+      <div class="flex-1 flex flex-col min-w-0">
+        <!-- Top Header -->
+        <header class="bg-white border-b border-gray-200 px-4 sm:px-8 py-4 flex items-center justify-between gap-4 sticky top-0 z-20">
+          <div class="flex items-center gap-3 min-w-0">
+            <button
+              id="btn-mobile-menu"
+              type="button"
+              class="lg:hidden min-w-[44px] min-h-[44px] rounded-xl border border-gray-200 flex items-center justify-center text-gray-700 font-bold"
+              aria-label="Toggle Menu"
+            >
+              ☰
+            </button>
+            <div class="min-w-0">
+              <p class="text-xs text-gray-500">BANBATT Live Wall</p>
+              <h2 id="top-breadcrumb" class="text-lg sm:text-xl font-bold text-gray-900 truncate">
+                Overview
+              </h2>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <button
+              id="btn-quick-wall-toggle"
+              type="button"
+              class="min-h-[42px] px-4 py-2 rounded-full text-xs font-bold border transition-colors whitespace-nowrap shrink-0"
+            >
+              Wall: Active
+            </button>
+          </div>
+        </header>
+
+        <!-- Mobile Nav Drawer -->
+        <div id="mobile-nav" class="hidden lg:hidden bg-white border-b border-gray-200 px-4 py-3 space-y-1">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button type="button" data-tab="overview" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Overview</button>
+            <button type="button" data-tab="comments" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Comments</button>
+            <button type="button" data-tab="photos" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Photos</button>
+            <button type="button" data-tab="languages" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Languages</button>
+            <button type="button" data-tab="theme" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Theme &amp; Content</button>
+            <button id="btn-logout-mobile" type="button" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left text-red-700 border border-red-200">Sign Out</button>
+          </div>
+        </div>
+
+        <!-- Toast / Feedback Banner -->
+        <div
+          id="admin-toast"
+          class="hidden mx-4 sm:mx-8 mt-4 px-4 py-3 rounded-xl text-sm font-semibold border"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <!-- TAB PANELS -->
+        <main class="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-8">
+          <!-- TAB: OVERVIEW -->
+          <section id="tab-overview" class="tab-panel space-y-6">
+            <!-- Stats KPI Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white rounded-2xl p-5 border border-gray-200">
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Scans</p>
+                <p id="kpi-scans" class="mt-2 text-3xl font-extrabold text-[#006a4e] tabular-nums font-mono">0</p>
+              </div>
+              <div class="bg-white rounded-2xl p-5 border border-gray-200">
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Comments</p>
+                <p id="kpi-comments" class="mt-2 text-3xl font-extrabold text-gray-900 tabular-nums font-mono">0</p>
+              </div>
+              <div class="bg-white rounded-2xl p-5 border border-gray-200">
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Photos</p>
+                <p id="kpi-photos" class="mt-2 text-3xl font-extrabold text-gray-900 tabular-nums font-mono">0</p>
+              </div>
+              <div class="bg-white rounded-2xl p-5 border border-gray-200">
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pending Comments</p>
+                <p id="kpi-pending" class="mt-2 text-3xl font-extrabold text-[#f42a41] tabular-nums font-mono">0</p>
+              </div>
+            </div>
+
+            <!-- Quick Pending Queue -->
+            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+              <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between gap-4">
+                <h3 class="text-base font-bold text-gray-900">Pending Comments Queue</h3>
+                <button
+                  type="button"
+                  onclick="window.switchTab('comments')"
+                  class="text-xs font-semibold text-[#006a4e] hover:underline whitespace-nowrap"
+                >
+                  View All Comments →
+                </button>
+              </div>
+              <div id="overview-pending-list" class="divide-y divide-gray-100"></div>
+            </div>
+          </section>
+
+          <!-- TAB: COMMENTS MODERATION -->
+          <section id="tab-comments" class="tab-panel hidden space-y-5">
+            <div class="bg-white rounded-2xl border border-gray-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex flex-wrap items-center gap-1.5 bg-gray-100 p-1 rounded-xl">
+                <button type="button" data-cfilter="all" class="cfilter-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">All</button>
+                <button type="button" data-cfilter="pending" class="cfilter-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">Pending</button>
+                <button type="button" data-cfilter="approved" class="cfilter-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">Approved</button>
+                <button type="button" data-cfilter="rejected" class="cfilter-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">Rejected</button>
+              </div>
+              <input
+                id="comment-search"
+                type="search"
+                placeholder="Search name or message..."
+                class="min-h-[42px] px-3.5 py-2 rounded-xl border border-gray-300 text-sm sm:w-64 focus:outline-none focus:ring-2 focus:ring-[#006a4e]"
+              />
+            </div>
+
+            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+              <div id="comments-moderation-list" class="divide-y divide-gray-100"></div>
+            </div>
+          </section>
+
+          <!-- TAB: PHOTO UPLOAD & GALLERY -->
+          <section id="tab-photos" class="tab-panel hidden space-y-6">
+            <!-- Add Photo Form -->
+            <div class="bg-white rounded-2xl border border-gray-200 p-6">
+              <h3 class="text-base font-bold text-gray-900 mb-4">Add Event Photo (Auto-Translates to All Active Languages)</h3>
+              <form id="add-photo-form" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="space-y-4">
+                  <div>
+                    <label for="photo-title-en" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Title (English) *
+                    </label>
+                    <input
+                      id="photo-title-en"
+                      type="text"
+                      required
+                      maxlength="120"
+                      placeholder="e.g., Cultural Evening Showcase"
+                      class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]"
+                    />
+                  </div>
+                  <div>
+                    <label for="photo-desc-en" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Description (English)
+                    </label>
+                    <textarea
+                      id="photo-desc-en"
+                      rows="3"
+                      maxlength="300"
+                      placeholder="Short caption describing this moment..."
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e] resize-none"
+                    ></textarea>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label for="photo-sort-order" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Sort Order
+                      </label>
+                      <input
+                        id="photo-sort-order"
+                        type="number"
+                        min="1"
+                        value="1"
+                        class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-gray-300 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#006a4e]"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="space-y-4">
+                  <div>
+                    <label for="photo-url" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Cloudinary Image URL *
+                    </label>
+                    <input
+                      id="photo-url"
+                      type="url"
+                      required
+                      placeholder="https://res.cloudinary.com/.../image/upload/..."
+                      class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]"
+                    />
+                  </div>
+
+                  <!-- Optional Direct Cloudinary Unsigned Upload -->
+                  <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2.5">
+                    <p class="text-xs font-semibold text-gray-700">Optional: Direct Upload to Cloudinary</p>
+                    <div class="grid grid-cols-2 gap-2">
+                      <input
+                        id="cld-cloud-name"
+                        type="text"
+                        placeholder="Cloud Name"
+                        class="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs bg-white"
+                      />
+                      <input
+                        id="cld-upload-preset"
+                        type="text"
+                        placeholder="Unsigned Preset"
+                        class="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs bg-white"
+                      />
+                    </div>
+                    <input
+                      id="cld-file-input"
+                      type="file"
+                      accept="image/*"
+                      class="block w-full text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#006a4e] file:text-white hover:file:brightness-110"
+                    />
+                    <p id="cld-upload-status" class="text-xs text-gray-500"></p>
+                  </div>
+
+                  <div class="aspect-[4/3] max-h-40 w-full rounded-xl bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center">
+                    <img
+                      id="photo-add-preview"
+                      src=""
+                      alt="Preview"
+                      referrerpolicy="no-referrer"
+                      class="hidden w-full h-full object-cover"
+                    />
+                    <span id="photo-add-preview-placeholder" class="text-xs text-gray-400">
+                      Image preview appears here
+                    </span>
+                  </div>
+                </div>
+
+                <div class="md:col-span-2 flex items-center justify-end gap-3 pt-2 border-t border-gray-100">
+                  <button
+                    id="btn-save-photo"
+                    type="submit"
+                    class="min-h-[46px] px-7 py-2.5 rounded-full font-bold text-sm text-white bg-[#f42a41] hover:brightness-110 active:scale-95 transition-all whitespace-nowrap"
+                  >
+                    Save &amp; Auto-Translate Photo
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Existing Photos List -->
+            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+              <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-base font-bold text-gray-900">Gallery Photos</h3>
+                <span id="admin-photo-count" class="text-xs font-semibold text-gray-500 tabular-nums"></span>
+              </div>
+              <div id="admin-photos-list" class="divide-y divide-gray-100"></div>
+            </div>
+          </section>
+
+          <!-- TAB: LANGUAGE MANAGER -->
+          <section id="tab-languages" class="tab-panel hidden space-y-6">
+            <!-- Add Language Card -->
+            <div class="bg-white rounded-2xl border border-gray-200 p-6">
+              <h3 class="text-base font-bold text-gray-900 mb-1">+ Add Language</h3>
+              <p class="text-xs text-gray-500 mb-4">
+                Adding a language automatically translates Welcome Text, all UI labels, and all existing Photos into that language.
+              </p>
+              <form id="add-language-form" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+                <div class="flex-1">
+                  <label for="lang-preset-select" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Choose Language
+                  </label>
+                  <select
+                    id="lang-preset-select"
+                    class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#006a4e]"
+                  ></select>
+                </div>
+                <div id="custom-lang-fields" class="hidden flex-1 grid grid-cols-3 gap-2">
+                  <input id="custom-lang-code" type="text" maxlength="8" placeholder="Code (e.g. nl)" class="min-h-[44px] px-3 py-2 rounded-xl border border-gray-300 text-sm" />
+                  <input id="custom-lang-name" type="text" maxlength="40" placeholder="Name (Dutch)" class="min-h-[44px] px-3 py-2 rounded-xl border border-gray-300 text-sm" />
+                  <input id="custom-lang-native" type="text" maxlength="40" placeholder="Native (Nederlands)" class="min-h-[44px] px-3 py-2 rounded-xl border border-gray-300 text-sm" />
+                </div>
+                <button
+                  id="btn-add-language"
+                  type="submit"
+                  class="min-h-[44px] px-6 py-2.5 rounded-full font-bold text-sm text-white bg-[#006a4e] hover:brightness-110 active:scale-95 transition-all whitespace-nowrap shrink-0"
+                >
+                  + Add &amp; Auto-Translate
+                </button>
+              </form>
+            </div>
+
+            <!-- Active & Inactive Languages Table -->
+            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+              <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-base font-bold text-gray-900">Configured Languages</h3>
+              </div>
+              <div id="languages-list" class="divide-y divide-gray-100"></div>
+            </div>
+
+            <!-- Manual UI Translations Editor -->
+            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+              <div class="px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-base font-bold text-gray-900">UI Translation Editor</h3>
+                  <p class="text-xs text-gray-500">Review or refine any translated interface text</p>
+                </div>
+                <select
+                  id="translation-edit-lang"
+                  class="min-h-[40px] px-3 py-1.5 rounded-xl border border-gray-300 text-sm bg-white"
+                ></select>
+              </div>
+              <div id="translations-editor-list" class="divide-y divide-gray-100"></div>
+              <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-end">
+                <button
+                  id="btn-save-translations"
+                  type="button"
+                  class="min-h-[44px] px-6 py-2 rounded-full font-bold text-sm text-white bg-[#f42a41] hover:brightness-110 transition-all"
+                >
+                  Save Translation Changes
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB: THEME & CONTENT EDITOR -->
+          <section id="tab-theme" class="tab-panel hidden">
+            <form id="settings-form" class="bg-white rounded-2xl border border-gray-200 p-6 space-y-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-200">
+                <div>
+                  <h3 class="text-base font-bold text-gray-900">Theme &amp; Content Settings</h3>
+                  <p class="text-xs text-gray-500">Changes update the Visitor Page and Projector Wall live</p>
+                </div>
+                <button
+                  id="btn-reset-theme"
+                  type="button"
+                  class="min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold text-gray-700 border border-gray-300 hover:bg-gray-50 whitespace-nowrap"
+                >
+                  Reset Bangladesh Defaults
+                </button>
+              </div>
+
+              <!-- Colors Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="p-3.5 rounded-xl border border-gray-200 flex items-center justify-between gap-3">
+                  <div>
+                    <label for="set-header-color" class="block text-xs font-semibold text-gray-800">Header Color</label>
+                    <span id="hex-header-color" class="text-xs font-mono text-gray-500">#006A4E</span>
+                  </div>
+                  <input id="set-header-color" type="color" class="w-12 h-10 rounded cursor-pointer border-0 bg-transparent" />
+                </div>
+
+                <div class="p-3.5 rounded-xl border border-gray-200 flex items-center justify-between gap-3">
+                  <div>
+                    <label for="set-header-text-color" class="block text-xs font-semibold text-gray-800">Header Text Color</label>
+                    <span id="hex-header-text-color" class="text-xs font-mono text-gray-500">#FFFFFF</span>
+                  </div>
+                  <input id="set-header-text-color" type="color" class="w-12 h-10 rounded cursor-pointer border-0 bg-transparent" />
+                </div>
+
+                <div class="p-3.5 rounded-xl border border-gray-200 flex items-center justify-between gap-3">
+                  <div>
+                    <label for="set-body-color" class="block text-xs font-semibold text-gray-800">Body Background Color</label>
+                    <span id="hex-body-color" class="text-xs font-mono text-gray-500">#FFF9F0</span>
+                  </div>
+                  <input id="set-body-color" type="color" class="w-12 h-10 rounded cursor-pointer border-0 bg-transparent" />
+                </div>
+
+                <div class="p-3.5 rounded-xl border border-gray-200 flex items-center justify-between gap-3">
+                  <div>
+                    <label for="set-body-text-color" class="block text-xs font-semibold text-gray-800">Body Text Color</label>
+                    <span id="hex-body-text-color" class="text-xs font-mono text-gray-500">#111827</span>
+                  </div>
+                  <input id="set-body-text-color" type="color" class="w-12 h-10 rounded cursor-pointer border-0 bg-transparent" />
+                </div>
+
+                <div class="p-3.5 rounded-xl border border-gray-200 flex items-center justify-between gap-3">
+                  <div>
+                    <label for="set-button-color" class="block text-xs font-semibold text-gray-800">Button Color</label>
+                    <span id="hex-button-color" class="text-xs font-mono text-gray-500">#F42A41</span>
+                  </div>
+                  <input id="set-button-color" type="color" class="w-12 h-10 rounded cursor-pointer border-0 bg-transparent" />
+                </div>
+
+                <div class="p-3.5 rounded-xl border border-gray-200 flex items-center justify-between gap-3">
+                  <div>
+                    <label for="set-photo-card-color" class="block text-xs font-semibold text-gray-800">Photo Card Color</label>
+                    <span id="hex-photo-card-color" class="text-xs font-mono text-gray-500">#FFFFFF</span>
+                  </div>
+                  <input id="set-photo-card-color" type="color" class="w-12 h-10 rounded cursor-pointer border-0 bg-transparent" />
+                </div>
+              </div>
+
+              <!-- Content & Logo -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label for="set-welcome-text" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Welcome Text (Auto-translates on save)
+                  </label>
+                  <input
+                    id="set-welcome-text"
+                    type="text"
+                    required
+                    maxlength="80"
+                    class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]"
+                  />
+                </div>
+
+                <div>
+                  <label for="set-translate-key" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Google Translate API Key (Optional — free fallback active if blank)
+                  </label>
+                  <input
+                    id="set-translate-key"
+                    type="password"
+                    placeholder="AIza..."
+                    class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-gray-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#006a4e]"
+                  />
+                </div>
+
+                <div class="md:col-span-2 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                  <img
+                    id="set-logo-preview"
+                    src="/src/assets/images/banbatt_emblem_logo_1797008020404.jpg"
+                    alt="Logo Preview"
+                    referrerpolicy="no-referrer"
+                    class="w-16 h-16 rounded-full object-cover border border-gray-200 bg-white shrink-0"
+                  />
+                  <div class="flex-1 w-full">
+                    <label for="set-logo-url" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Logo URL (Cloudinary URL)
+                    </label>
+                    <input
+                      id="set-logo-url"
+                      type="text"
+                      placeholder="https://res.cloudinary.com/.../logo.png"
+                      class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Toggles -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <label class="p-4 rounded-xl border border-gray-200 flex items-center justify-between cursor-pointer">
+                  <div>
+                    <span class="block text-sm font-bold text-gray-900">Flag Animation</span>
+                    <span class="block text-xs text-gray-500">Wave Bangladesh flag on Visitor Welcome Screen</span>
+                  </div>
+                  <input id="set-flag-animation" type="checkbox" class="w-5 h-5 accent-[#006a4e]" />
+                </label>
+
+                <label class="p-4 rounded-xl border border-gray-200 flex items-center justify-between cursor-pointer">
+                  <div>
+                    <span class="block text-sm font-bold text-gray-900">Wall Active</span>
+                    <span class="block text-xs text-gray-500">Show live comments stream on projector screen</span>
+                  </div>
+                  <input id="set-wall-active" type="checkbox" class="w-5 h-5 accent-[#006a4e]" />
+                </label>
+              </div>
+
+              <div class="pt-4 border-t border-gray-200 flex justify-end">
+                <button
+                  id="btn-save-settings"
+                  type="submit"
+                  class="min-h-[46px] px-8 py-2.5 rounded-full font-bold text-sm text-white bg-[#f42a41] hover:brightness-110 active:scale-95 transition-all"
+                >
+                  Save Theme &amp; Content
+                </button>
+              </div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- EDIT PHOTO & TRANSLATIONS MODAL -->
+    <div
+      id="edit-photo-modal"
+      class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+          <h3 class="text-base font-bold text-gray-900">Edit Photo &amp; Language Translations</h3>
+          <button
+            id="close-edit-photo"
+            type="button"
+            class="min-w-[40px] min-h-[40px] rounded-full hover:bg-gray-100 font-bold text-gray-600"
+          >
+            ✕
+          </button>
+        </div>
+        <form id="edit-photo-form" class="p-6 overflow-y-auto space-y-4">
+          <input id="edit-photo-id" type="hidden" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Cloudinary URL</label>
+              <input id="edit-photo-url" type="url" required class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Sort Order</label>
+              <input id="edit-photo-order" type="number" min="1" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm tabular-nums" />
+            </div>
+          </div>
+
+          <div id="edit-photo-lang-fields" class="space-y-4 pt-2 border-t border-gray-100"></div>
+
+          <div class="pt-4 border-t border-gray-200 flex items-center justify-between gap-3">
+            <button
+              id="btn-retranslate-photo"
+              type="button"
+              class="min-h-[42px] px-4 py-2 rounded-full text-xs font-bold text-[#006a4e] border border-[#006a4e] hover:bg-emerald-50"
+            >
+              Auto-Translate from English
+            </button>
+            <button
+              type="submit"
+              class="min-h-[44px] px-6 py-2 rounded-full font-bold text-sm text-white bg-[#f42a41] hover:brightness-110"
+            >
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module">
+      // =========================================================================
+      // PASTE YOUR FIREBASE CONFIG BELOW WHEN DEPLOYING WITH FIREBASE
+      // Leave as "PASTE_HERE" to run immediately in Local Live Sync Mode
+      // =========================================================================
+      const firebaseConfig = {
+        apiKey: "PASTE_HERE",
+        authDomain: "PASTE_HERE",
+        projectId: "PASTE_HERE",
+        storageBucket: "PASTE_HERE",
+        messagingSenderId: "PASTE_HERE",
+        appId: "PASTE_HERE"
+      };
+
+      const STORE_PREFIX = "banbatt_live_wall_v1_";
+      const SYNC_CHANNEL = "banbatt_live_wall_sync";
+      const DEFAULT_LOGO = "/src/assets/images/banbatt_emblem_logo_1797008020404.jpg";
+      const PREVIEW_ADMIN_EMAIL = "admin@banbatt.org";
+      const PREVIEW_ADMIN_PASS = "banbatt2026";
+
+      const PRESET_LANGUAGES = [
+        { code: "en", name: "English", native_name: "English" },
+        { code: "bn", name: "Bangla", native_name: "বাংলা" },
+        { code: "ar", name: "Arabic", native_name: "العربية" },
+        { code: "zh", name: "Chinese", native_name: "中文" },
+        { code: "hi", name: "Hindi", native_name: "हिन्दी" },
+        { code: "ur", name: "Urdu", native_name: "اردو" },
+        { code: "fr", name: "French", native_name: "Français" },
+        { code: "es", name: "Spanish", native_name: "Español" },
+        { code: "de", name: "German", native_name: "Deutsch" },
+        { code: "ja", name: "Japanese", native_name: "日本語" },
+        { code: "ko", name: "Korean", native_name: "한국어" },
+        { code: "it", name: "Italian", native_name: "Italiano" },
+        { code: "pt", name: "Portuguese", native_name: "Português" },
+        { code: "ru", name: "Russian", native_name: "Русский" },
+        { code: "tr", name: "Turkish", native_name: "Türkçe" },
+        { code: "ms", name: "Malay", native_name: "Bahasa Melayu" },
+        { code: "id", name: "Indonesian", native_name: "Bahasa Indonesia" },
+        { code: "th", name: "Thai", native_name: "ไทย" },
+        { code: "vi", name: "Vietnamese", native_name: "Tiếng Việt" }
+      ];
+
+      // Curated built-in UI translation fallback dictionary so adding common languages never fails offline
+      const UI_PHRASEBOOK = {
+        hi: {
+          welcome_text: "BANBATT में आपका स्वागत है",
+          people_joined: "लोग शामिल हुए",
+          comments_label: "टिप्पणियाँ",
+          leave_comment: "लाइव टिप्पणी लिखें",
+          your_name: "आपका नाम (वैकल्पिक)",
+          write_comment: "लाइव स्क्रीन के लिए अपनी टिप्पणी लिखें...",
+          send_comment: "टिप्पणी भेजें",
+          sent_pending: "भेजा गया! स्वीकृति की प्रतीक्षा है",
+          empty_comment_error: "कृपया भेजने से पहले एक टिप्पणी लिखें।",
+          blocked_word_error: "कृपया टिप्पणियाँ शालीन और उचित रखें।",
+          gallery_title: "कार्यक्रम फोटो गैलरी",
+          download_btn: "डाउनलोड",
+          no_photos: "तस्वीरें शीघ्र ही यहाँ दिखाई देंगी।",
+          powered_by: "BANBATT द्वारा संचालित",
+          change_language: "भाषा"
+        },
+        ur: {
+          welcome_text: "BANBATT میں خوش آمدید",
+          people_joined: "افراد شامل ہوئے",
+          comments_label: "تبصرے",
+          leave_comment: "لائیو تبصرہ لکھیں",
+          your_name: "آپ کا نام (اختیاری)",
+          write_comment: "لائیو اسکرین کے لیے اپنا تبصرہ لکھیں...",
+          send_comment: "تبصرہ بھیجیں",
+          sent_pending: "بھیج دیا گیا! منظوری کا انتظار ہے",
+          empty_comment_error: "براہ کرم بھیجنے سے پہلے تبصرہ لکھیں۔",
+          blocked_word_error: "براہ کرم شائستہ اور مناسب تبصرے لکھیں۔",
+          gallery_title: "تقریب کی تصویری گیلری",
+          download_btn: "ڈاؤن لوڈ",
+          no_photos: "تصاویر جلد یہاں ظاہر ہوں گی۔",
+          powered_by: "BANBATT کی جانب سے",
+          change_language: "زبان"
+        },
+        fr: {
+          welcome_text: "BIENVENUE À BANBATT",
+          people_joined: "Participants",
+          comments_label: "Commentaires",
+          leave_comment: "Laisser un commentaire en direct",
+          your_name: "Votre nom (Optionnel)",
+          write_comment: "Écrivez votre commentaire pour l'écran en direct...",
+          send_comment: "Envoyer",
+          sent_pending: "Envoyé ! En attente d'approbation",
+          empty_comment_error: "Veuillez écrire un commentaire avant d'envoyer.",
+          blocked_word_error: "Veuillez garder des commentaires respectueux.",
+          gallery_title: "Galerie photo de l'événement",
+          download_btn: "Télécharger",
+          no_photos: "Les photos apparaîtront bientôt ici.",
+          powered_by: "Propulsé par BANBATT",
+          change_language: "Langue"
+        },
+        es: {
+          welcome_text: "BIENVENIDO A BANBATT",
+          people_joined: "Personas unidas",
+          comments_label: "Comentarios",
+          leave_comment: "Deja un comentario en vivo",
+          your_name: "Tu nombre (Opcional)",
+          write_comment: "Escribe tu comentario para la pantalla en vivo...",
+          send_comment: "Enviar comentario",
+          sent_pending: "¡Enviado! Esperando aprobación",
+          empty_comment_error: "Por favor escribe un comentario antes de enviar.",
+          blocked_word_error: "Por favor mantén comentarios respetuosos.",
+          gallery_title: "Galería de fotos del evento",
+          download_btn: "Descargar",
+          no_photos: "Las fotos aparecerán aquí pronto.",
+          powered_by: "Desarrollado por BANBATT",
+          change_language: "Idioma"
+        },
+        de: {
+          welcome_text: "WILLKOMMEN BEI BANBATT",
+          people_joined: "Teilnehmer",
+          comments_label: "Kommentare",
+          leave_comment: "Live-Kommentar schreiben",
+          your_name: "Ihr Name (Optional)",
+          write_comment: "Schreiben Sie Ihren Kommentar für die Leinwand...",
+          send_comment: "Kommentar senden",
+          sent_pending: "Gesendet! Wartet auf Freigabe",
+          empty_comment_error: "Bitte schreiben Sie vor dem Senden einen Kommentar.",
+          blocked_word_error: "Bitte bleiben Sie respektvoll.",
+          gallery_title: "Event-Fotogalerie",
+          download_btn: "Herunterladen",
+          no_photos: "Fotos erscheinen hier in Kürze.",
+          powered_by: "Bereitgestellt von BANBATT",
+          change_language: "Sprache"
+        },
+        ja: {
+          welcome_text: "BANBATT へようこそ",
+          people_joined: "人が参加",
+          comments_label: "件のコメント",
+          leave_comment: "ライブコメントを送る",
+          your_name: "お名前（任意）",
+          write_comment: "スクリーンに表示するコメントを入力...",
+          send_comment: "コメントを送信",
+          sent_pending: "送信しました！承認待ちです",
+          empty_comment_error: "送信する前にコメントを入力してください。",
+          blocked_word_error: "適切な表現をご使用ください。",
+          gallery_title: "イベントフォトギャラリー",
+          download_btn: "ダウンロード",
+          no_photos: "写真はまもなく公開されます。",
+          powered_by: "Powered by BANBATT",
+          change_language: "言語"
+        },
+        ko: {
+          welcome_text: "BANBATT에 오신 것을 환영합니다",
+          people_joined: "명 참여",
+          comments_label: "개 댓글",
+          leave_comment: "실시간 댓글 남기기",
+          your_name: "이름 (선택 사항)",
+          write_comment: "대형 화면에 표시할 댓글을 작성하세요...",
+          send_comment: "댓글 보내기",
+          sent_pending: "전송됨! 승인 대기 중",
+          empty_comment_error: "보내기 전에 댓글을 입력해 주세요.",
+          blocked_word_error: "건전하고 정중한 댓글을 작성해 주세요.",
+          gallery_title: "행사 사진 갤러리",
+          download_btn: "다운로드",
+          no_photos: "사진이 곧 게시됩니다.",
+          powered_by: "Powered by BANBATT",
+          change_language: "언어"
+        },
+        tr: {
+          welcome_text: "BANBATT'A HOŞ GELDİNİZ",
+          people_joined: "Kişi Katıldı",
+          comments_label: "Yorum",
+          leave_comment: "Canlı Yorum Bırakın",
+          your_name: "Adınız (İsteğe Bağlı)",
+          write_comment: "Canlı ekran için yorumunuzu yazın...",
+          send_comment: "Yorum Gönder",
+          sent_pending: "Gönderildi! Onay bekleniyor",
+          empty_comment_error: "Lütfen göndermeden önce bir yorum yazın.",
+          blocked_word_error: "Lütfen saygılı yorumlar yazın.",
+          gallery_title: "Etkinlik Fotoğraf Galerisi",
+          download_btn: "İndir",
+          no_photos: "Fotoğraflar yakında burada görünecek.",
+          powered_by: "BANBATT Tarafından Desteklenmektedir",
+          change_language: "Dil"
+        }
+      };
+
+      const DEFAULT_SETTINGS = {
+        welcome_text: "WELCOME TO BANBATT",
+        logo_url: DEFAULT_LOGO,
+        header_color: "#006A4E",
+        header_text_color: "#FFFFFF",
+        body_color: "#FFF9F0",
+        body_text_color: "#111827",
+        button_color: "#F42A41",
+        photo_card_color: "#FFFFFF",
+        flag_animation: true,
+        wall_active: true,
+        google_translate_api_key: "",
+        default_language: "en"
+      };
+
+      const DEFAULT_LANGUAGES = [
+        { id: "en", code: "en", name: "English", native_name: "English", active: true, order: 1 },
+        { id: "bn", code: "bn", name: "Bangla", native_name: "বাংলা", active: true, order: 2 },
+        { id: "ar", code: "ar", name: "Arabic", native_name: "العربية", active: true, order: 3 },
+        { id: "zh", code: "zh", name: "Chinese", native_name: "中文", active: true, order: 4 }
+      ];
+
+      const DEFAULT_TRANSLATIONS = [
+        { id: "welcome_text", key: "welcome_text", en: "WELCOME TO BANBATT", bn: "ব্যানব্যাটে স্বাগতম", ar: "مرحباً بكم في بانبات", zh: "欢迎来到 BANBATT" },
+        { id: "people_joined", key: "people_joined", en: "People Joined", bn: "জন যুক্ত হয়েছেন", ar: "شخص انضم", zh: "人已加入" },
+        { id: "comments_label", key: "comments_label", en: "Comments", bn: "টি মন্তব্য", ar: "تعليقات", zh: "条评论" },
+        { id: "leave_comment", key: "leave_comment", en: "Leave a Live Comment", bn: "লাইভ মন্তব্য লিখুন", ar: "اترك تعليقاً مباشراً", zh: "发表实时评论" },
+        { id: "your_name", key: "your_name", en: "Your Name (Optional)", bn: "আপনার নাম (ঐচ্ছিক)", ar: "اسمك (اختياري)", zh: "您的姓名（选填）" },
+        { id: "write_comment", key: "write_comment", en: "Write your comment for the live screen...", bn: "লাইভ স্ক্রিনের জন্য আপনার মন্তব্য লিখুন...", ar: "اكتب تعليقك للشاشة المباشرة...", zh: "写下您想在大屏幕上展示的评论..." },
+        { id: "send_comment", key: "send_comment", en: "Send Comment", bn: "মন্তব্য পাঠান", ar: "إرسال التعليق", zh: "发送评论" },
+        { id: "sent_pending", key: "sent_pending", en: "Sent! Waiting for approval", bn: "পাঠানো হয়েছে! অনুমোদনের অপেক্ষায়", ar: "تم الإرسال! بانتظار الموافقة", zh: "已发送！等待审核" },
+        { id: "empty_comment_error", key: "empty_comment_error", en: "Please write a comment before sending.", bn: "পাঠানোর আগে অনুগ্রহ করে একটি মন্তব্য লিখুন।", ar: "يرجى كتابة تعليق قبل الإرسال.", zh: "发送前请先输入评论内容。" },
+        { id: "blocked_word_error", key: "blocked_word_error", en: "Please keep comments respectful and appropriate.", bn: "অনুগ্রহ করে শালীন ও উপযুক্ত মন্তব্য লিখুন।", ar: "يرجى الحفاظ على احترام وملاءمة التعليقات.", zh: "请保持评论文明礼貌。" },
+        { id: "gallery_title", key: "gallery_title", en: "Event Photo Gallery", bn: "অনুষ্ঠানের ছবির গ্যালারি", ar: "معرض صور الفعالية", zh: "活动照片画廊" },
+        { id: "download_btn", key: "download_btn", en: "Download", bn: "ডাউনলোড", ar: "تحميل", zh: "下载" },
+        { id: "no_photos", key: "no_photos", en: "Photos will appear here shortly.", bn: "শীঘ্রই এখানে ছবি যুক্ত হবে।", ar: "ستظهر الصور هنا قريباً.", zh: "照片即将展示。" },
+        { id: "powered_by", key: "powered_by", en: "Powered by BANBATT", bn: "সৌজন্যে: BANBATT", ar: "بدعم من BANBATT", zh: "由 BANBATT 提供支持" },
+        { id: "change_language", key: "change_language", en: "Language", bn: "ভাষা", ar: "اللغة", zh: "语言" }
+      ];
+
+      const isFirebaseConfigured =
+        firebaseConfig.apiKey &&
+        firebaseConfig.apiKey !== "PASTE_HERE" &&
+        firebaseConfig.projectId &&
+        firebaseConfig.projectId !== "PASTE_HERE";
+
+      const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(SYNC_CHANNEL) : null;
+      let fbContext = null;
+
+      const state = {
+        activeTab: "overview",
+        commentFilter: "all",
+        commentSearch: "",
+        settings: { ...DEFAULT_SETTINGS },
+        languages: [],
+        translations: [],
+        photos: [],
+        comments: [],
+        scans: [],
+        selectedEditLang: "bn"
+      };
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normalizeTimestamp(ts) {
+        if (!ts) return 0;
+        if (typeof ts === "number") return ts;
+        if (typeof ts.toMillis === "function") return ts.toMillis();
+        if (ts.seconds) return ts.seconds * 1000;
+        return Number(ts) || 0;
+      }
+
+      function formatTime(ts) {
+        const ms = normalizeTimestamp(ts);
+        if (!ms) return "Just now";
+        try {
+          return new Date(ms).toLocaleString([], {
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } catch {
+          return "Just now";
+        }
+      }
+
+      function readLocal(key, fallback) {
+        try {
+          const raw = localStorage.getItem(STORE_PREFIX + key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeLocal(key, val) {
+        try {
+          localStorage.setItem(STORE_PREFIX + key, JSON.stringify(val));
+        } catch {
+          // Ignore
+        }
+      }
+
+      function notifySync(col) {
+        if (syncChannel) syncChannel.postMessage({ type: "sync", collection: col, ts: Date.now() });
+      }
+
+      function showToast(msg, type = "success") {
+        const el = document.getElementById("admin-toast");
+        el.textContent = msg;
+        el.className = `mx-4 sm:mx-8 mt-4 px-4 py-3 rounded-xl text-sm font-semibold border ${
+          type === "error"
+            ? "bg-red-50 text-red-800 border-red-200"
+            : "bg-emerald-50 text-emerald-900 border-emerald-200"
+        }`;
+        el.classList.remove("hidden");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 4200);
+      }
+
+      // -----------------------------------------------------------------------
+      // Auto-Translation Engine (Google Translate API -> LibreTranslate -> MyMemory -> Phrasebook -> English fallback)
+      // -----------------------------------------------------------------------
+      async function translateText(text, targetLang, keyHint = null) {
+        const source = (text || "").trim();
+        if (!source) return "";
+        if (targetLang === "en") return source;
+
+        const apiKey = (state.settings.google_translate_api_key || "").trim();
+
+        // 1. Google Translate API (if Admin saved an API key)
+        if (apiKey) {
+          try {
+            const res = await fetch(
+              `https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ q: source, source: "en", target: targetLang, format: "text" })
+              }
+            );
+            if (res.ok) {
+              const data = await res.json();
+              const translated = data?.data?.translations?.[0]?.translatedText;
+              if (translated) return translated;
+            }
+          } catch {
+            // Fall through to free endpoints
+          }
+        }
+
+        // 2. Built-in phrasebook for standard UI keys (fast & offline-safe)
+        if (keyHint && UI_PHRASEBOOK[targetLang]?.[keyHint]) {
+          return UI_PHRASEBOOK[targetLang][keyHint];
+        }
+
+        // 3. LibreTranslate free fallback
+        try {
+          const controller = new AbortController();
+          const tid = setTimeout(() => controller.abort(), 3500);
+          const res = await fetch("https://libretranslate.com/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ q: source, source: "en", target: targetLang, format: "text" }),
+            signal: controller.signal
+          });
+          clearTimeout(tid);
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.translatedText) return data.translatedText;
+          }
+        } catch {
+          // Fall through to MyMemory
+        }
+
+        // 4. MyMemory free translation fallback
+        try {
+          const controller = new AbortController();
+          const tid = setTimeout(() => controller.abort(), 3500);
+          const res = await fetch(
+            `https://api.mymemory.translated.net/get?q=${encodeURIComponent(source)}&langpair=en|${encodeURIComponent(
+              targetLang
+            )}`,
+            { signal: controller.signal }
+          );
+          clearTimeout(tid);
+          if (res.ok) {
+            const data = await res.json();
+            const translated = data?.responseData?.translatedText;
+            if (translated && !translated.toUpperCase().includes("MYMEMORY WARNING")) {
+              return translated;
+            }
+          }
+        } catch {
+          // Fall through to English
+        }
+
+        // 5. Fallback to English — never return blank
+        return source;
+      }
+
+      // -----------------------------------------------------------------------
+      // Rendering
+      // -----------------------------------------------------------------------
+      window.switchTab = function (tabName) {
+        state.activeTab = tabName;
+        const titles = {
+          overview: "Overview",
+          comments: "Comment Moderation",
+          photos: "Photo Upload & Gallery",
+          languages: "Language Manager",
+          theme: "Theme & Content Editor"
+        };
+        document.getElementById("top-breadcrumb").textContent = titles[tabName] || "Dashboard";
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+        document.getElementById(`tab-${tabName}`)?.classList.remove("hidden");
+
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          const active = btn.getAttribute("data-tab") === tabName;
+          btn.className = `nav-tab w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition-colors flex items-center justify-between ${
+            active ? "bg-[#006a4e] text-white" : "text-gray-700 hover:bg-gray-100"
+          }`;
+        });
+
+        document.getElementById("mobile-nav").classList.add("hidden");
+      };
+
+      function renderOverviewAndKpis() {
+        const pending = state.comments.filter((c) => c.status === "pending");
+        document.getElementById("kpi-scans").textContent = String(state.scans.length);
+        document.getElementById("kpi-comments").textContent = String(state.comments.length);
+        document.getElementById("kpi-photos").textContent = String(state.photos.length);
+        document.getElementById("kpi-pending").textContent = String(pending.length);
+        document.getElementById("nav-pending-count").textContent = pending.length > 0 ? String(pending.length) : "";
+
+        const wallBtn = document.getElementById("btn-quick-wall-toggle");
+        if (state.settings.wall_active === false) {
+          wallBtn.textContent = "Wall: Paused";
+          wallBtn.className =
+            "min-h-[42px] px-4 py-2 rounded-full text-xs font-bold border border-amber-300 bg-amber-50 text-amber-800 whitespace-nowrap shrink-0";
+        } else {
+          wallBtn.textContent = "Wall: Active";
+          wallBtn.className =
+            "min-h-[42px] px-4 py-2 rounded-full text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 whitespace-nowrap shrink-0";
+        }
+
+        const queueEl = document.getElementById("overview-pending-list");
+        const sortedPending = [...pending].sort(
+          (a, b) => normalizeTimestamp(b.created_at) - normalizeTimestamp(a.created_at)
+        );
+        if (sortedPending.length === 0) {
+          queueEl.innerHTML = `<div class="p-8 text-center text-sm text-gray-500">All caught up — no pending comments awaiting moderation.</div>`;
+          return;
+        }
+        queueEl.innerHTML = sortedPending.slice(0, 6).map(renderCommentRowHtml).join("");
+        bindCommentActionButtons(queueEl);
+      }
+
+      function renderCommentRowHtml(c) {
+        const statusColors = {
+          pending: "text-amber-700",
+          approved: "text-emerald-700",
+          rejected: "text-red-700"
+        };
+        const statusText = (c.status || "pending").toUpperCase();
+        return `
+          <div class="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-gray-50/70 transition-colors">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                <span class="font-bold text-sm text-gray-900">${escapeHtml(c.name || "Guest")}</span>
+                <span aria-hidden="true">·</span>
+                <span class="font-semibold ${statusColors[c.status] || "text-gray-600"}">${escapeHtml(statusText)}</span>
+                <span aria-hidden="true">·</span>
+                <span>${escapeHtml((c.language || "en").toUpperCase())}</span>
+                <span aria-hidden="true">·</span>
+                <span class="tabular-nums">${escapeHtml(formatTime(c.created_at))}</span>
+              </div>
+              <p class="text-sm sm:text-base text-gray-800 break-words">${escapeHtml(c.message)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${
+                c.status !== "approved"
+                  ? `<button type="button" data-caction="approve" data-cid="${escapeHtml(
+                      c.id
+                    )}" class="min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#006a4e] text-white hover:brightness-110 whitespace-nowrap">Approve</button>`
+                  : ""
+              }
+              ${
+                c.status !== "rejected"
+                  ? `<button type="button" data-caction="reject" data-cid="${escapeHtml(
+                      c.id
+                    )}" class="min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-300 text-amber-800 hover:bg-amber-50 whitespace-nowrap">Reject</button>`
+                  : ""
+              }
+              <button type="button" data-caction="delete" data-cid="${escapeHtml(
+                c.id
+              )}" class="min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold border border-red-200 text-red-700 hover:bg-red-50 whitespace-nowrap">Delete</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindCommentActionButtons(container) {
+        container.querySelectorAll("[data-caction]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const action = btn.getAttribute("data-caction");
+            const cid = btn.getAttribute("data-cid");
+            handleCommentAction(cid, action);
+          });
+        });
+      }
+
+      function renderCommentsTab() {
+        document.querySelectorAll(".cfilter-btn").forEach((btn) => {
+          const active = btn.getAttribute("data-cfilter") === state.commentFilter;
+          btn.className = `cfilter-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            active ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-900"
+          }`;
+        });
+
+        const term = state.commentSearch.trim().toLowerCase();
+        const filtered = state.comments
+          .filter((c) => state.commentFilter === "all" || c.status === state.commentFilter)
+          .filter(
+            (c) =>
+              !term ||
+              (c.name || "").toLowerCase().includes(term) ||
+              (c.message || "").toLowerCase().includes(term)
+          )
+          .sort((a, b) => normalizeTimestamp(b.created_at) - normalizeTimestamp(a.created_at));
+
+        const listEl = document.getElementById("comments-moderation-list");
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="p-10 text-center text-sm text-gray-500">No comments match this filter.</div>`;
+          return;
+        }
+        listEl.innerHTML = filtered.map(renderCommentRowHtml).join("");
+        bindCommentActionButtons(listEl);
+      }
+
+      function renderPhotosTab() {
+        const sorted = [...state.photos].sort(
+          (a, b) => (Number(a.sort_order) || 999) - (Number(b.sort_order) || 999)
+        );
+        document.getElementById("admin-photo-count").textContent = `${sorted.length} Photos`;
+
+        const listEl = document.getElementById("admin-photos-list");
+        if (sorted.length === 0) {
+          listEl.innerHTML = `<div class="p-10 text-center text-sm text-gray-500">No photos added yet. Upload your first photo above.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = sorted
+          .map(
+            (p) => `
+          <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-0">
+              <img
+                src="${escapeHtml(p.cloudinary_url)}"
+                alt="${escapeHtml(p.title_en)}"
+                referrerpolicy="no-referrer"
+                class="w-20 h-16 rounded-xl object-cover bg-gray-100 border border-gray-200 shrink-0"
+              />
+              <div class="min-w-0">
+                <p class="text-xs font-mono text-gray-500 tabular-nums">Order #${escapeHtml(p.sort_order || 1)}</p>
+                <h4 class="font-bold text-sm sm:text-base text-gray-900 truncate">${escapeHtml(p.title_en)}</h4>
+                <p class="text-xs text-gray-600 line-clamp-1">${escapeHtml(p.description_en || "")}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-paction="up" data-pid="${escapeHtml(p.id)}" class="min-h-[38px] min-w-[38px] rounded-lg border border-gray-300 text-xs font-bold hover:bg-gray-50" title="Move Up">↑</button>
+              <button type="button" data-paction="down" data-pid="${escapeHtml(p.id)}" class="min-h-[38px] min-w-[38px] rounded-lg border border-gray-300 text-xs font-bold hover:bg-gray-50" title="Move Down">↓</button>
+              <button type="button" data-paction="edit" data-pid="${escapeHtml(p.id)}" class="min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#006a4e] text-white hover:brightness-110 whitespace-nowrap">Edit / Translations</button>
+              <button type="button" data-paction="delete" data-pid="${escapeHtml(p.id)}" class="min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold border border-red-200 text-red-700 hover:bg-red-50 whitespace-nowrap">Delete</button>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+
+        listEl.querySelectorAll("[data-paction]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            handlePhotoAction(btn.getAttribute("data-pid"), btn.getAttribute("data-paction"));
+          });
+        });
+      }
+
+      function renderLanguagesTab() {
+        // Preset dropdown
+        const select = document.getElementById("lang-preset-select");
+        const existingCodes = new Set(state.languages.map((l) => l.code));
+        const available = PRESET_LANGUAGES.filter((l) => !existingCodes.has(l.code));
+
+        select.innerHTML =
+          available
+            .map(
+              (l) =>
+                `<option value="${escapeHtml(l.code)}">${escapeHtml(l.name)} — ${escapeHtml(l.native_name)} (${escapeHtml(l.code)})</option>`
+            )
+            .join("") + `<option value="__custom">Custom Language...</option>`;
+
+        const customFields = document.getElementById("custom-lang-fields");
+        if (select.value === "__custom") customFields.classList.remove("hidden");
+        else customFields.classList.add("hidden");
+
+        // Languages list
+        const sorted = [...state.languages].sort(
+          (a, b) => (Number(a.order) || 99) - (Number(b.order) || 99)
+        );
+        const listEl = document.getElementById("languages-list");
+        listEl.innerHTML = sorted
+          .map(
+            (l) => `
+          <div class="px-6 py-4 flex items-center justify-between gap-4">
+            <div>
+              <p class="font-bold text-sm text-gray-900">
+                ${escapeHtml(l.native_name)} <span class="font-normal text-gray-500">(${escapeHtml(l.name)} · ${escapeHtml(l.code)})</span>
+              </p>
+              <p class="text-xs text-gray-500 tabular-nums">Order #${escapeHtml(l.order || 1)} · ${l.active !== false ? "Active" : "Hidden"}</p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                data-laction="toggle"
+                data-lid="${escapeHtml(l.id || l.code)}"
+                class="min-h-[36px] px-4 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+                  l.active !== false
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                    : "border-gray-300 bg-gray-100 text-gray-600"
+                }"
+              >
+                ${l.active !== false ? "On" : "Off"}
+              </button>
+              ${
+                l.code !== "en"
+                  ? `<button type="button" data-laction="delete" data-lid="${escapeHtml(
+                      l.id || l.code
+                    )}" class="min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold border border-red-200 text-red-700 hover:bg-red-50">Delete</button>`
+                  : `<span class="text-xs text-gray-400 px-2">Default</span>`
+              }
+            </div>
+          </div>
+        `
+          )
+          .join("");
+
+        listEl.querySelectorAll("[data-laction]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            handleLanguageAction(btn.getAttribute("data-lid"), btn.getAttribute("data-laction"));
+          });
+        });
+
+        // Translations editor language selector
+        const editSelect = document.getElementById("translation-edit-lang");
+        const nonEn = sorted.filter((l) => l.code !== "en");
+        if (nonEn.length > 0 && !nonEn.some((l) => l.code === state.selectedEditLang)) {
+          state.selectedEditLang = nonEn[0].code;
+        }
+        editSelect.innerHTML = sorted
+          .map(
+            (l) =>
+              `<option value="${escapeHtml(l.code)}" ${
+                l.code === state.selectedEditLang ? "selected" : ""
+              }>${escapeHtml(l.name)} (${escapeHtml(l.native_name)})</option>`
+          )
+          .join("");
+
+        renderTranslationsEditor();
+      }
+
+      function renderTranslationsEditor() {
+        const langCode = state.selectedEditLang || "bn";
+        const container = document.getElementById("translations-editor-list");
+        container.innerHTML = state.translations
+          .map(
+            (row) => `
+          <div class="px-6 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
+            <div>
+              <p class="text-xs font-mono text-gray-400">${escapeHtml(row.key)}</p>
+              <p class="text-sm font-medium text-gray-700">${escapeHtml(row.en || "")}</p>
+            </div>
+            <input
+              type="text"
+              data-tkey="${escapeHtml(row.key)}"
+              value="${escapeHtml(row[langCode] || row.en || "")}"
+              class="translation-edit-input w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]"
+            />
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      function populateSettingsForm() {
+        const s = state.settings;
+        const colorPairs = [
+          ["set-header-color", "hex-header-color", s.header_color || "#006A4E"],
+          ["set-header-text-color", "hex-header-text-color", s.header_text_color || "#FFFFFF"],
+          ["set-body-color", "hex-body-color", s.body_color || "#FFF9F0"],
+          ["set-body-text-color", "hex-body-text-color", s.body_text_color || "#111827"],
+          ["set-button-color", "hex-button-color", s.button_color || "#F42A41"],
+          ["set-photo-card-color", "hex-photo-card-color", s.photo_card_color || "#FFFFFF"]
+        ];
+        for (const [inputId, hexId, val] of colorPairs) {
+          const inp = document.getElementById(inputId);
+          inp.value = val;
+          document.getElementById(hexId).textContent = val.toUpperCase();
+        }
+
+        document.getElementById("set-welcome-text").value = s.welcome_text || "WELCOME TO BANBATT";
+        document.getElementById("set-translate-key").value = s.google_translate_api_key || "";
+        document.getElementById("set-logo-url").value = s.logo_url || DEFAULT_LOGO;
+        document.getElementById("set-logo-preview").src = s.logo_url || DEFAULT_LOGO;
+        document.getElementById("admin-sidebar-logo").src = s.logo_url || DEFAULT_LOGO;
+        document.getElementById("set-flag-animation").checked = s.flag_animation !== false;
+        document.getElementById("set-wall-active").checked = s.wall_active !== false;
+      }
+
+      function renderAll() {
+        renderOverviewAndKpis();
+        renderCommentsTab();
+        renderPhotosTab();
+        renderLanguagesTab();
+        populateSettingsForm();
+      }
+
+      // -----------------------------------------------------------------------
+      // Persistence Mutations (Firebase or Local Live Sync)
+      // -----------------------------------------------------------------------
+      async function saveSettings(newSettings) {
+        state.settings = { ...state.settings, ...newSettings };
+        writeLocal("settings", state.settings);
+
+        if (isFirebaseConfigured && fbContext) {
+          const { doc, setDoc } = fbContext.fs;
+          await setDoc(doc(fbContext.db, "settings", "main"), state.settings, { merge: true });
+        } else {
+          notifySync("settings");
+        }
+      }
+
+      async function handleCommentAction(cid, action) {
+        if (action === "delete") {
+          if (isFirebaseConfigured && fbContext) {
+            const { doc, deleteDoc } = fbContext.fs;
+            await deleteDoc(doc(fbContext.db, "comments", cid));
+          } else {
+            state.comments = state.comments.filter((c) => c.id !== cid);
+            writeLocal("comments", state.comments);
+            notifySync("comments");
+            renderAll();
+          }
+          showToast("Comment deleted.");
+          return;
+        }
+
+        const newStatus = action === "approve" ? "approved" : "rejected";
+        if (isFirebaseConfigured && fbContext) {
+          const { doc, updateDoc } = fbContext.fs;
+          await updateDoc(doc(fbContext.db, "comments", cid), { status: newStatus });
+        } else {
+          state.comments = state.comments.map((c) => (c.id === cid ? { ...c, status: newStatus } : c));
+          writeLocal("comments", state.comments);
+          notifySync("comments");
+          renderAll();
+        }
+        showToast(newStatus === "approved" ? "Comment approved — now live on projector wall!" : "Comment rejected.");
+      }
+
+      async function handlePhotoAction(pid, action) {
+        const sorted = [...state.photos].sort(
+          (a, b) => (Number(a.sort_order) || 999) - (Number(b.sort_order) || 999)
+        );
+        const idx = sorted.findIndex((p) => p.id === pid);
+        if (idx === -1) return;
+
+        if (action === "delete") {
+          if (isFirebaseConfigured && fbContext) {
+            const { doc, deleteDoc } = fbContext.fs;
+            await deleteDoc(doc(fbContext.db, "photos", pid));
+          } else {
+            state.photos = state.photos.filter((p) => p.id !== pid);
+            writeLocal("photos", state.photos);
+            notifySync("photos");
+            renderAll();
+          }
+          showToast("Photo removed from gallery.");
+          return;
+        }
+
+        if (action === "up" || action === "down") {
+          const swapIdx = action === "up" ? idx - 1 : idx + 1;
+          if (swapIdx < 0 || swapIdx >= sorted.length) return;
+          const a = sorted[idx];
+          const b = sorted[swapIdx];
+          const aOrder = Number(a.sort_order) || idx + 1;
+          const bOrder = Number(b.sort_order) || swapIdx + 1;
+
+          if (isFirebaseConfigured && fbContext) {
+            const { doc, updateDoc } = fbContext.fs;
+            await updateDoc(doc(fbContext.db, "photos", a.id), { sort_order: bOrder === aOrder ? swapIdx + 1 : bOrder });
+            await updateDoc(doc(fbContext.db, "photos", b.id), { sort_order: aOrder === bOrder ? idx + 1 : aOrder });
+          } else {
+            state.photos = state.photos.map((p) => {
+              if (p.id === a.id) return { ...p, sort_order: bOrder === aOrder ? swapIdx + 1 : bOrder };
+              if (p.id === b.id) return { ...p, sort_order: aOrder === bOrder ? idx + 1 : aOrder };
+              return p;
+            });
+            writeLocal("photos", state.photos);
+            notifySync("photos");
+            renderAll();
+          }
+          return;
+        }
+
+        if (action === "edit") {
+          openEditPhotoModal(sorted[idx]);
+        }
+      }
+
+      function openEditPhotoModal(photo) {
+        document.getElementById("edit-photo-id").value = photo.id;
+        document.getElementById("edit-photo-url").value = photo.cloudinary_url || "";
+        document.getElementById("edit-photo-order").value = photo.sort_order || 1;
+
+        const container = document.getElementById("edit-photo-lang-fields");
+        const langs = [...state.languages].sort((a, b) => (a.order || 99) - (b.order || 99));
+
+        container.innerHTML = langs
+          .map(
+            (l) => `
+          <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
+            <p class="text-xs font-bold text-gray-800">${escapeHtml(l.name)} (${escapeHtml(l.native_name)})</p>
+            <input
+              type="text"
+              data-edit-field="title_${escapeHtml(l.code)}"
+              value="${escapeHtml(photo[`title_${l.code}`] || photo.title_en || "")}"
+              placeholder="Title (${escapeHtml(l.code)})"
+              class="w-full min-h-[38px] px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-sm"
+            />
+            <textarea
+              rows="2"
+              data-edit-field="description_${escapeHtml(l.code)}"
+              placeholder="Description (${escapeHtml(l.code)})"
+              class="w-full px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-sm resize-none"
+            >${escapeHtml(photo[`description_${l.code}`] || photo.description_en || "")}</textarea>
+          </div>
+        `
+          )
+          .join("");
+
+        document.getElementById("edit-photo-modal").classList.remove("hidden");
+      }
+
+      async function handleLanguageAction(lid, action) {
+        const lang = state.languages.find((l) => (l.id || l.code) === lid);
+        if (!lang) return;
+
+        if (action === "toggle") {
+          const nextActive = lang.active === false;
+          if (isFirebaseConfigured && fbContext) {
+            const { doc, updateDoc } = fbContext.fs;
+            await updateDoc(doc(fbContext.db, "languages", lid), { active: nextActive });
+          } else {
+            state.languages = state.languages.map((l) =>
+              (l.id || l.code) === lid ? { ...l, active: nextActive } : l
+            );
+            writeLocal("languages", state.languages);
+            notifySync("languages");
+            renderAll();
+          }
+          showToast(`${lang.name} turned ${nextActive ? "On" : "Off"}.`);
+        } else if (action === "delete" && lang.code !== "en") {
+          if (isFirebaseConfigured && fbContext) {
+            const { doc, deleteDoc } = fbContext.fs;
+            await deleteDoc(doc(fbContext.db, "languages", lid));
+          } else {
+            state.languages = state.languages.filter((l) => (l.id || l.code) !== lid);
+            writeLocal("languages", state.languages);
+            notifySync("languages");
+            renderAll();
+          }
+          showToast(`${lang.name} deleted.`);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Event Handlers
+      // -----------------------------------------------------------------------
+      document.querySelectorAll(".nav-tab, .nav-tab-mobile").forEach((btn) => {
+        btn.addEventListener("click", () => window.switchTab(btn.getAttribute("data-tab")));
+      });
+
+      document.getElementById("btn-mobile-menu").addEventListener("click", () => {
+        document.getElementById("mobile-nav").classList.toggle("hidden");
+      });
+
+      document.querySelectorAll(".cfilter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.commentFilter = btn.getAttribute("data-cfilter");
+          renderCommentsTab();
+        });
+      });
+
+      document.getElementById("comment-search").addEventListener("input", (e) => {
+        state.commentSearch = e.target.value;
+        renderCommentsTab();
+      });
+
+      document.getElementById("btn-quick-wall-toggle").addEventListener("click", async () => {
+        await saveSettings({ wall_active: state.settings.wall_active === false });
+        renderOverviewAndKpis();
+        populateSettingsForm();
+        showToast(state.settings.wall_active ? "Projector Wall is now Active." : "Projector Wall paused.");
+      });
+
+      // Photo preview & Cloudinary direct unsigned upload
+      document.getElementById("photo-url").addEventListener("input", (e) => {
+        const url = e.target.value.trim();
+        const img = document.getElementById("photo-add-preview");
+        const ph = document.getElementById("photo-add-preview-placeholder");
+        if (url) {
+          img.src = url;
+          img.classList.remove("hidden");
+          ph.classList.add("hidden");
+        } else {
+          img.classList.add("hidden");
+          ph.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("cld-file-input").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const cloudName = document.getElementById("cld-cloud-name").value.trim();
+        const preset = document.getElementById("cld-upload-preset").value.trim();
+        const statusEl = document.getElementById("cld-upload-status");
+
+        if (!cloudName || !preset) {
+          statusEl.textContent = "Enter your Cloudinary Cloud Name and Unsigned Preset first.";
+          statusEl.className = "text-xs text-red-600";
+          return;
+        }
+
+        statusEl.textContent = "Uploading to Cloudinary...";
+        statusEl.className = "text-xs text-gray-600";
+
+        try {
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("upload_preset", preset);
+          const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`, {
+            method: "POST",
+            body: formData
+          });
+          const data = await res.json();
+          if (!res.ok || !data.secure_url) throw new Error(data.error?.message || "Upload failed");
+          document.getElementById("photo-url").value = data.secure_url;
+          document.getElementById("photo-url").dispatchEvent(new Event("input"));
+          statusEl.textContent = "Uploaded to Cloudinary!";
+          statusEl.className = "text-xs text-emerald-700 font-semibold";
+        } catch (err) {
+          statusEl.textContent = "Upload error: " + (err.message || "Check preset");
+          statusEl.className = "text-xs text-red-600";
+        }
+      });
+
+      // Save & Auto-Translate New Photo
+      document.getElementById("add-photo-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btn-save-photo");
+        const titleEn = document.getElementById("photo-title-en").value.trim();
+        const descEn = document.getElementById("photo-desc-en").value.trim();
+        const url = document.getElementById("photo-url").value.trim();
+        const sortOrder = Number(document.getElementById("photo-sort-order").value) || state.photos.length + 1;
+
+        if (!titleEn || !url) return;
+
+        btn.disabled = true;
+        btn.textContent = "Translating & Saving...";
+
+        try {
+          const activeLangs = state.languages.filter((l) => l.active !== false);
+          const docPayload = {
+            title_en: titleEn,
+            description_en: descEn,
+            cloudinary_url: url,
+            cloudinary_id: url.split("/").pop()?.split(".")[0] || "photo",
+            sort_order: sortOrder,
+            created_at: Date.now()
+          };
+
+          for (const lang of activeLangs) {
+            if (lang.code === "en") continue;
+            docPayload[`title_${lang.code}`] = await translateText(titleEn, lang.code);
+            docPayload[`description_${lang.code}`] = descEn ? await translateText(descEn, lang.code) : "";
+          }
+
+          if (isFirebaseConfigured && fbContext) {
+            const { collection, addDoc, serverTimestamp } = fbContext.fs;
+            await addDoc(collection(fbContext.db, "photos"), {
+              ...docPayload,
+              created_at: serverTimestamp()
+            });
+          } else {
+            const id = "photo_" + Date.now();
+            state.photos.push({ id, ...docPayload });
+            writeLocal("photos", state.photos);
+            notifySync("photos");
+            renderAll();
+          }
+
+          e.target.reset();
+          document.getElementById("photo-sort-order").value = String(state.photos.length + 1);
+          document.getElementById("photo-add-preview").classList.add("hidden");
+          document.getElementById("photo-add-preview-placeholder").classList.remove("hidden");
+          showToast("Photo saved and auto-translated for all active languages.");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Save & Auto-Translate Photo";
+        }
+      });
+
+      // Edit Photo Modal
+      document.getElementById("close-edit-photo").addEventListener("click", () => {
+        document.getElementById("edit-photo-modal").classList.add("hidden");
+      });
+
+      document.getElementById("btn-retranslate-photo").addEventListener("click", async () => {
+        const btn = document.getElementById("btn-retranslate-photo");
+        const titleInput = document.querySelector('[data-edit-field="title_en"]');
+        const descInput = document.querySelector('[data-edit-field="description_en"]');
+        const titleEn = titleInput?.value.trim() || "";
+        const descEn = descInput?.value.trim() || "";
+        if (!titleEn) return;
+
+        btn.disabled = true;
+        btn.textContent = "Translating...";
+        for (const l of state.languages) {
+          if (l.code === "en") continue;
+          const tEl = document.querySelector(`[data-edit-field="title_${l.code}"]`);
+          const dEl = document.querySelector(`[data-edit-field="description_${l.code}"]`);
+          if (tEl) tEl.value = await translateText(titleEn, l.code);
+          if (dEl) dEl.value = descEn ? await translateText(descEn, l.code) : "";
+        }
+        btn.disabled = false;
+        btn.textContent = "Auto-Translate from English";
+      });
+
+      document.getElementById("edit-photo-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pid = document.getElementById("edit-photo-id").value;
+        const updates = {
+          cloudinary_url: document.getElementById("edit-photo-url").value.trim(),
+          sort_order: Number(document.getElementById("edit-photo-order").value) || 1
+        };
+        document.querySelectorAll("[data-edit-field]").forEach((el) => {
+          updates[el.getAttribute("data-edit-field")] = el.value.trim();
+        });
+
+        if (isFirebaseConfigured && fbContext) {
+          const { doc, updateDoc } = fbContext.fs;
+          await updateDoc(doc(fbContext.db, "photos", pid), updates);
+        } else {
+          state.photos = state.photos.map((p) => (p.id === pid ? { ...p, ...updates } : p));
+          writeLocal("photos", state.photos);
+          notifySync("photos");
+          renderAll();
+        }
+        document.getElementById("edit-photo-modal").classList.add("hidden");
+        showToast("Photo details and translations updated.");
+      });
+
+      // Add Language + Auto-Translate everything
+      document.getElementById("lang-preset-select").addEventListener("change", (e) => {
+        const custom = document.getElementById("custom-lang-fields");
+        if (e.target.value === "__custom") custom.classList.remove("hidden");
+        else custom.classList.add("hidden");
+      });
+
+      document.getElementById("add-language-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const sel = document.getElementById("lang-preset-select").value;
+        let langObj = null;
+
+        if (sel === "__custom") {
+          const code = document.getElementById("custom-lang-code").value.trim().toLowerCase();
+          const name = document.getElementById("custom-lang-name").value.trim();
+          const nativeName = document.getElementById("custom-lang-native").value.trim() || name;
+          if (!code || !name) return;
+          langObj = { code, name, native_name: nativeName };
+        } else {
+          langObj = PRESET_LANGUAGES.find((l) => l.code === sel);
+        }
+
+        if (!langObj) return;
+        if (state.languages.some((l) => l.code === langObj.code)) {
+          showToast(`${langObj.name} already exists.`, "error");
+          return;
+        }
+
+        const btn = document.getElementById("btn-add-language");
+        btn.disabled = true;
+        btn.textContent = `Translating to ${langObj.name}...`;
+
+        try {
+          const newLangDoc = {
+            id: langObj.code,
+            code: langObj.code,
+            name: langObj.name,
+            native_name: langObj.native_name,
+            active: true,
+            order: state.languages.length + 1
+          };
+
+          // 1. Translate all UI translations keys
+          const updatedTranslations = [];
+          for (const row of state.translations) {
+            const enText = row.key === "welcome_text" ? state.settings.welcome_text || row.en : row.en;
+            const translated = await translateText(enText, langObj.code, row.key);
+            updatedTranslations.push({ ...row, [langObj.code]: translated });
+          }
+
+          // 2. Translate all existing photos
+          const updatedPhotos = [];
+          for (const p of state.photos) {
+            const tTrans = await translateText(p.title_en || "", langObj.code);
+            const dTrans = p.description_en ? await translateText(p.description_en, langObj.code) : "";
+            updatedPhotos.push({
+              ...p,
+              [`title_${langObj.code}`]: tTrans,
+              [`description_${langObj.code}`]: dTrans
+            });
+          }
+
+          if (isFirebaseConfigured && fbContext) {
+            const { doc, setDoc, updateDoc } = fbContext.fs;
+            await setDoc(doc(fbContext.db, "languages", langObj.code), newLangDoc);
+            for (const row of updatedTranslations) {
+              await setDoc(doc(fbContext.db, "translations", row.key), { [langObj.code]: row[langObj.code] }, { merge: true });
+            }
+            for (const p of updatedPhotos) {
+              await updateDoc(doc(fbContext.db, "photos", p.id), {
+                [`title_${langObj.code}`]: p[`title_${langObj.code}`],
+                [`description_${langObj.code}`]: p[`description_${langObj.code}`]
+              });
+            }
+          } else {
+            state.languages.push(newLangDoc);
+            state.translations = updatedTranslations;
+            state.photos = updatedPhotos;
+            writeLocal("languages", state.languages);
+            writeLocal("translations", state.translations);
+            writeLocal("photos", state.photos);
+            notifySync("languages");
+            state.selectedEditLang = langObj.code;
+            renderAll();
+          }
+
+          showToast(`Added ${langObj.name} and auto-translated all texts and photos!`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "+ Add & Auto-Translate";
+        }
+      });
+
+      document.getElementById("translation-edit-lang").addEventListener("change", (e) => {
+        state.selectedEditLang = e.target.value;
+        renderTranslationsEditor();
+      });
+
+      document.getElementById("btn-save-translations").addEventListener("click", async () => {
+        const langCode = state.selectedEditLang;
+        const map = {};
+        document.querySelectorAll(".translation-edit-input").forEach((inp) => {
+          map[inp.getAttribute("data-tkey")] = inp.value.trim();
+        });
+
+        state.translations = state.translations.map((row) => ({
+          ...row,
+          [langCode]: map[row.key] || row[langCode]
+        }));
+
+        if (isFirebaseConfigured && fbContext) {
+          const { doc, setDoc } = fbContext.fs;
+          for (const key of Object.keys(map)) {
+            await setDoc(doc(fbContext.db, "translations", key), { [langCode]: map[key] }, { merge: true });
+          }
+        } else {
+          writeLocal("translations", state.translations);
+          notifySync("translations");
+        }
+        showToast(`Saved ${langCode.toUpperCase()} translations.`);
+      });
+
+      // Theme & Content Editor
+      for (const [id, hexId] of [
+        ["set-header-color", "hex-header-color"],
+        ["set-header-text-color", "hex-header-text-color"],
+        ["set-body-color", "hex-body-color"],
+        ["set-body-text-color", "hex-body-text-color"],
+        ["set-button-color", "hex-button-color"],
+        ["set-photo-card-color", "hex-photo-card-color"]
+      ]) {
+        document.getElementById(id).addEventListener("input", (e) => {
+          document.getElementById(hexId).textContent = e.target.value.toUpperCase();
+        });
+      }
+
+      document.getElementById("set-logo-url").addEventListener("input", (e) => {
+        const val = e.target.value.trim() || DEFAULT_LOGO;
+        document.getElementById("set-logo-preview").src = val;
+      });
+
+      document.getElementById("btn-reset-theme").addEventListener("click", async () => {
+        await saveSettings({
+          header_color: "#006A4E",
+          header_text_color: "#FFFFFF",
+          body_color: "#FFF9F0",
+          body_text_color: "#111827",
+          button_color: "#F42A41",
+          photo_card_color: "#FFFFFF"
+        });
+        populateSettingsForm();
+        showToast("Theme reset to Bangladesh defaults.");
+      });
+
+      document.getElementById("settings-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btn-save-settings");
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+
+        try {
+          const welcomeText = document.getElementById("set-welcome-text").value.trim() || "WELCOME TO BANBATT";
+          const newSettings = {
+            header_color: document.getElementById("set-header-color").value,
+            header_text_color: document.getElementById("set-header-text-color").value,
+            body_color: document.getElementById("set-body-color").value,
+            body_text_color: document.getElementById("set-body-text-color").value,
+            button_color: document.getElementById("set-button-color").value,
+            photo_card_color: document.getElementById("set-photo-card-color").value,
+            welcome_text: welcomeText,
+            logo_url: document.getElementById("set-logo-url").value.trim() || DEFAULT_LOGO,
+            flag_animation: document.getElementById("set-flag-animation").checked,
+            wall_active: document.getElementById("set-wall-active").checked,
+            google_translate_api_key: document.getElementById("set-translate-key").value.trim()
+          };
+
+          await saveSettings(newSettings);
+
+          // Auto-translate updated Welcome Text into all active languages
+          const welcomeRow = state.translations.find((t) => t.key === "welcome_text") || {
+            id: "welcome_text",
+            key: "welcome_text"
+          };
+          welcomeRow.en = welcomeText;
+          for (const lang of state.languages.filter((l) => l.active !== false)) {
+            if (lang.code === "en") continue;
+            welcomeRow[lang.code] = await translateText(welcomeText, lang.code);
+          }
+
+          state.translations = state.translations.some((t) => t.key === "welcome_text")
+            ? state.translations.map((t) => (t.key === "welcome_text" ? welcomeRow : t))
+            : [...state.translations, welcomeRow];
+
+          if (isFirebaseConfigured && fbContext) {
+            const { doc, setDoc } = fbContext.fs;
+            await setDoc(doc(fbContext.db, "translations", "welcome_text"), welcomeRow, { merge: true });
+          } else {
+            writeLocal("translations", state.translations);
+            notifySync("settings");
+          }
+
+          renderAll();
+          showToast("Theme, settings, and translated Welcome Text saved.");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Save Theme & Content";
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // Auth & Live Data Boot
+      // -----------------------------------------------------------------------
+      function showDashboard(isLoggedIn) {
+        if (isLoggedIn) {
+          document.getElementById("login-screen").classList.add("hidden");
+          document.getElementById("dashboard-screen").classList.remove("hidden");
+          window.switchTab(state.activeTab);
+          renderAll();
+        } else {
+          document.getElementById("dashboard-screen").classList.add("hidden");
+          document.getElementById("login-screen").classList.remove("hidden");
+        }
+      }
+
+      function loadLocalData() {
+        state.settings = { ...DEFAULT_SETTINGS, ...readLocal("settings", DEFAULT_SETTINGS) };
+        state.languages = readLocal("languages", DEFAULT_LANGUAGES);
+        state.translations = readLocal("translations", DEFAULT_TRANSLATIONS);
+        state.photos = readLocal("photos", []);
+        state.comments = readLocal("comments", []);
+        state.scans = readLocal("scans", []);
+        renderAll();
+      }
+
+      async function bootAdmin() {
+        if (isFirebaseConfigured) {
+          document.getElementById("admin-mode-label").textContent = "Firebase Live";
+          const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+          const authMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+          const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+
+          const app = appMod.initializeApp(firebaseConfig);
+          const auth = authMod.getAuth(app);
+          const db = fsMod.getFirestore(app);
+          fbContext = { auth, db, authMod, fs: fsMod };
+
+          let listenersStarted = false;
+          authMod.onAuthStateChanged(auth, (user) => {
+            showDashboard(Boolean(user));
+            if (user && !listenersStarted) {
+              listenersStarted = true;
+              fsMod.onSnapshot(fsMod.doc(db, "settings", "main"), (snap) => {
+                if (snap.exists()) {
+                  state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+                  renderAll();
+                }
+              });
+              fsMod.onSnapshot(fsMod.collection(db, "languages"), (snap) => {
+                state.languages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                renderAll();
+              });
+              fsMod.onSnapshot(fsMod.collection(db, "translations"), (snap) => {
+                state.translations = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                renderAll();
+              });
+              fsMod.onSnapshot(fsMod.collection(db, "photos"), (snap) => {
+                state.photos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                renderAll();
+              });
+              fsMod.onSnapshot(fsMod.collection(db, "comments"), (snap) => {
+                state.comments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                renderAll();
+              });
+              fsMod.onSnapshot(fsMod.collection(db, "scans"), (snap) => {
+                state.scans = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                renderAll();
+              });
+            }
+          });
+
+          document.getElementById("login-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("login-email").value.trim();
+            const pass = document.getElementById("login-password").value;
+            const errEl = document.getElementById("login-error");
+            errEl.classList.add("hidden");
+            try {
+              await authMod.signInWithEmailAndPassword(auth, email, pass);
+            } catch (err) {
+              errEl.textContent = err.message || "Invalid email or password.";
+              errEl.classList.remove("hidden");
+            }
+          });
+
+          const doLogout = () => authMod.signOut(auth);
+          document.getElementById("btn-logout").addEventListener("click", doLogout);
+          document.getElementById("btn-logout-mobile").addEventListener("click", doLogout);
+        } else {
+          // Local Live Sync Mode
+          document.getElementById("admin-mode-label").textContent = "Local Live Sync";
+          document.getElementById("local-auth-hint").classList.remove("hidden");
+
+          document.getElementById("btn-fill-demo").addEventListener("click", () => {
+            document.getElementById("login-email").value = PREVIEW_ADMIN_EMAIL;
+            document.getElementById("login-password").value = PREVIEW_ADMIN_PASS;
+          });
+
+          loadLocalData();
+          showDashboard(sessionStorage.getItem("banbatt_admin_logged_in") === "1");
+
+          document.getElementById("login-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const email = document.getElementById("login-email").value.trim().toLowerCase();
+            const pass = document.getElementById("login-password").value;
+            const errEl = document.getElementById("login-error");
+            if (email === PREVIEW_ADMIN_EMAIL && pass === PREVIEW_ADMIN_PASS) {
+              errEl.classList.add("hidden");
+              sessionStorage.setItem("banbatt_admin_logged_in", "1");
+              loadLocalData();
+              showDashboard(true);
+            } else {
+              errEl.textContent = "Invalid credentials. Use the preview credentials shown below.";
+              errEl.classList.remove("hidden");
+            }
+          });
+
+          const doLogout = () => {
+            sessionStorage.removeItem("banbatt_admin_logged_in");
+            showDashboard(false);
+          };
+          document.getElementById("btn-logout").addEventListener("click", doLogout);
+          document.getElementById("btn-logout-mobile").addEventListener("click", doLogout);
+
+          if (syncChannel) {
+            syncChannel.onmessage = () => loadLocalData();
+          }
+          window.addEventListener("storage", (e) => {
+            if (e.key && e.key.startsWith(STORE_PREFIX)) {
+              loadLocalData();
+            }
+          });
+        }
+      }
+
+      bootAdmin();
+    </script>
+  </body>
+</html>

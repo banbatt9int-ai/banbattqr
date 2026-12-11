@@ -1,0 +1,6 @@
+{
+  "name": "BANBATT Live Wall",
+  "description": "Live event photo gallery, multi-language visitor comment wall, projector display, and admin control panel for BANBATT.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

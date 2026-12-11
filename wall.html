@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BANBATT Live Wall — Projector Display</title>
+    <meta
+      name="description"
+      content="Live projector display wall for BANBATT showing dynamic join QR code, real-time attendee counts, and approved live comments."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=JetBrains+Mono:wght@600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        font-family: 'Plus Jakarta Sans', 'Hind Siliguri', 'Noto Naskh Arabic', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      @keyframes commentFlashIn {
+        0% {
+          opacity: 0;
+          transform: translateY(-22px) scale(0.97);
+          background-color: #a7f3d0;
+          box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.45);
+        }
+        40% {
+          opacity: 1;
+          transform: translateY(0) scale(1.01);
+          background-color: #d1fae5;
+          box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+          background-color: #ffffff;
+          box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
+        }
+      }
+
+      .comment-new-flash {
+        animation: commentFlashIn 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      /* Hide scrollbar cleanly for projector presentation while retaining programmatic scroll */
+      #comments-scroll-container::-webkit-scrollbar {
+        width: 6px;
+      }
+      #comments-scroll-container::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 9999px;
+      }
+      #comments-scroll-container::-webkit-scrollbar-track {
+        background: transparent;
+      }
+    </style>
+  </head>
+  <body class="h-screen w-screen overflow-hidden bg-white text-gray-900">
+    <!-- PAUSED OVERLAY (shown only when wall_active === false) -->
+    <div
+      id="wall-paused-overlay"
+      class="hidden fixed inset-0 z-50 bg-[#006a4e] text-white flex flex-col items-center justify-center p-8 text-center"
+    >
+      <img
+        id="paused-logo"
+        src="/src/assets/images/banbatt_emblem_logo_1797008020404.jpg"
+        alt="BANBATT Logo"
+        referrerpolicy="no-referrer"
+        class="w-24 h-24 rounded-full object-cover bg-white mb-6 shadow-xl"
+      />
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight">WELCOME TO BANBATT</h1>
+      <p class="mt-4 text-xl text-emerald-100 max-w-xl">
+        The Live Comments Wall is currently paused by the organizer and will resume shortly.
+      </p>
+    </div>
+
+    <!-- MAIN 2-COLUMN 1920x1080 PROJECTOR LAYOUT -->
+    <div class="h-screen w-screen flex flex-col lg:flex-row overflow-hidden">
+      <!-- LEFT SIDE: 35% WIDTH, WHITE BACKGROUND -->
+      <aside class="w-full lg:w-[35%] h-auto lg:h-full bg-white flex flex-col justify-between items-center text-center px-6 py-6 xl:px-10 xl:py-10 border-b lg:border-b-0 lg:border-r border-gray-200 shrink-0">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3.5">
+          <img
+            id="wall-logo"
+            src="/src/assets/images/banbatt_emblem_logo_1797008020404.jpg"
+            alt="BANBATT Logo"
+            referrerpolicy="no-referrer"
+            class="w-12 h-12 xl:w-14 xl:h-14 rounded-full object-cover border border-gray-200 bg-white shrink-0"
+          />
+          <div class="text-left">
+            <p class="text-xl xl:text-2xl font-extrabold tracking-tight text-[#006a4e]">BANBATT</p>
+            <p class="text-xs xl:text-sm font-semibold text-gray-500">Live Event Wall</p>
+          </div>
+        </div>
+
+        <!-- Dynamic QR Block -->
+        <div class="my-4 xl:my-6 flex flex-col items-center">
+          <div class="p-4 xl:p-5 rounded-3xl bg-white border-2 border-[#006a4e]/15 shadow-lg">
+            <img
+              id="qr-code-img"
+              src=""
+              alt="Scan QR code to join BANBATT Live Wall"
+              referrerpolicy="no-referrer"
+              class="w-48 h-48 sm:w-56 sm:h-56 lg:w-64 lg:h-64 xl:w-[310px] xl:h-[310px] object-contain block"
+            />
+            <div
+              id="qr-fallback"
+              class="hidden w-48 h-48 sm:w-56 sm:h-56 lg:w-64 lg:h-64 xl:w-[310px] xl:h-[310px] flex flex-col items-center justify-center bg-gray-50 rounded-xl p-4 text-gray-700"
+            >
+              <span class="text-sm font-bold text-[#006a4e]">Join via Browser</span>
+              <span id="qr-fallback-url" class="mt-2 text-xs font-mono break-all text-gray-600"></span>
+            </div>
+          </div>
+
+          <h1 class="mt-5 text-3xl xl:text-4xl font-extrabold tracking-tight text-gray-900">
+            SCAN TO JOIN
+          </h1>
+          <p class="mt-1.5 text-base xl:text-lg font-medium text-gray-600">
+            Scan QR to see photos &amp; comment
+          </p>
+        </div>
+
+        <!-- Big Stats Row -->
+        <div class="w-full max-w-md grid grid-cols-2 gap-4 pt-4 border-t border-gray-200">
+          <div class="py-2">
+            <p
+              id="wall-total-scans"
+              class="text-4xl xl:text-5xl font-extrabold text-[#006a4e] tabular-nums"
+              style="font-family: 'JetBrains Mono', monospace;"
+            >
+              0
+            </p>
+            <p class="mt-1 text-xs xl:text-sm font-semibold text-gray-500 uppercase tracking-wider">
+              Total Scans
+            </p>
+          </div>
+          <div class="py-2 border-l border-gray-200">
+            <p
+              id="wall-total-comments"
+              class="text-4xl xl:text-5xl font-extrabold text-[#f42a41] tabular-nums"
+              style="font-family: 'JetBrains Mono', monospace;"
+            >
+              0
+            </p>
+            <p class="mt-1 text-xs xl:text-sm font-semibold text-gray-500 uppercase tracking-wider">
+              Total Comments
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT SIDE: 65% WIDTH, DEEP GREEN BACKGROUND -->
+      <main
+        id="wall-right-panel"
+        class="w-full lg:w-[65%] flex-1 h-full flex flex-col overflow-hidden"
+        style="background-color: #006a4e;"
+      >
+        <!-- Top Header -->
+        <header class="px-6 py-5 xl:px-10 xl:py-7 border-b border-white/15 flex items-center justify-between gap-4 shrink-0">
+          <div class="flex items-center gap-3.5">
+            <span class="inline-flex w-4 h-4 rounded-full bg-[#f42a41] ring-4 ring-white/25 shrink-0" aria-hidden="true"></span>
+            <h2 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold tracking-tight text-white">
+              LIVE COMMENTS
+            </h2>
+          </div>
+          <p id="wall-approved-counter" class="text-sm xl:text-base font-semibold text-emerald-100 tabular-nums whitespace-nowrap">
+            0 Approved
+          </p>
+        </header>
+
+        <!-- Scrollable Approved Comments Stream -->
+        <div
+          id="comments-scroll-container"
+          class="flex-1 overflow-y-auto px-6 py-6 xl:px-10 xl:py-8 space-y-5"
+        >
+          <div id="comments-list" class="space-y-5"></div>
+
+          <div
+            id="comments-empty"
+            class="hidden h-full min-h-[260px] flex flex-col items-center justify-center text-center text-white/85 px-6"
+          >
+            <p class="text-2xl xl:text-3xl font-bold">Waiting for first comment...</p>
+            <p class="mt-2 text-base xl:text-lg text-emerald-100">
+              Scan the QR code to share your greeting on the big screen
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module">
+      // =========================================================================
+      // PASTE YOUR FIREBASE CONFIG BELOW WHEN DEPLOYING WITH FIREBASE
+      // Leave as "PASTE_HERE" to run immediately in Local Live Sync Mode
+      // =========================================================================
+      const firebaseConfig = {
+        apiKey: "PASTE_HERE",
+        authDomain: "PASTE_HERE",
+        projectId: "PASTE_HERE",
+        storageBucket: "PASTE_HERE",
+        messagingSenderId: "PASTE_HERE",
+        appId: "PASTE_HERE"
+      };
+
+      const STORE_PREFIX = "banbatt_live_wall_v1_";
+      const SYNC_CHANNEL = "banbatt_live_wall_sync";
+      const DEFAULT_LOGO = "/src/assets/images/banbatt_emblem_logo_1797008020404.jpg";
+
+      const isFirebaseConfigured =
+        firebaseConfig.apiKey &&
+        firebaseConfig.apiKey !== "PASTE_HERE" &&
+        firebaseConfig.projectId &&
+        firebaseConfig.projectId !== "PASTE_HERE";
+
+      const state = {
+        settings: {
+          header_color: "#006A4E",
+          logo_url: DEFAULT_LOGO,
+          wall_active: true
+        },
+        comments: [],
+        scans: [],
+        seenApprovedIds: new Set(),
+        firstRenderDone: false,
+        autoScrollPaused: false
+      };
+
+      const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(SYNC_CHANNEL) : null;
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normalizeTimestamp(ts) {
+        if (!ts) return 0;
+        if (typeof ts === "number") return ts;
+        if (typeof ts.toMillis === "function") return ts.toMillis();
+        if (ts.seconds) return ts.seconds * 1000;
+        return Number(ts) || 0;
+      }
+
+      function formatTime(ts) {
+        const ms = normalizeTimestamp(ts);
+        if (!ms) return "Just now";
+        try {
+          return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        } catch {
+          return "Just now";
+        }
+      }
+
+      function readLocal(key, fallback) {
+        try {
+          const raw = localStorage.getItem(STORE_PREFIX + key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeLocal(key, val) {
+        try {
+          localStorage.setItem(STORE_PREFIX + key, JSON.stringify(val));
+        } catch {
+          // Ignore quota issues
+        }
+      }
+
+      function setupDynamicQr() {
+        const visitorUrl = window.location.origin + "/";
+        const qrImg = document.getElementById("qr-code-img");
+        const fallback = document.getElementById("qr-fallback");
+        const fallbackUrl = document.getElementById("qr-fallback-url");
+        fallbackUrl.textContent = visitorUrl;
+
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=${encodeURIComponent(
+          visitorUrl
+        )}`;
+        qrImg.onerror = () => {
+          qrImg.classList.add("hidden");
+          fallback.classList.remove("hidden");
+        };
+      }
+
+      function renderWall() {
+        const s = state.settings;
+        const rightPanel = document.getElementById("wall-right-panel");
+        rightPanel.style.backgroundColor = s.header_color || "#006A4E";
+
+        const pausedOverlay = document.getElementById("wall-paused-overlay");
+        pausedOverlay.style.backgroundColor = s.header_color || "#006A4E";
+        if (s.wall_active === false) {
+          pausedOverlay.classList.remove("hidden");
+        } else {
+          pausedOverlay.classList.add("hidden");
+        }
+
+        const logoUrl = s.logo_url || DEFAULT_LOGO;
+        for (const id of ["wall-logo", "paused-logo"]) {
+          const img = document.getElementById(id);
+          if (img && img.getAttribute("src") !== logoUrl) {
+            img.src = logoUrl;
+          }
+          img.onerror = () => {
+            img.src = DEFAULT_LOGO;
+          };
+        }
+
+        // Approved comments newest first
+        const approved = state.comments
+          .filter((c) => c.status === "approved")
+          .sort((a, b) => normalizeTimestamp(b.created_at) - normalizeTimestamp(a.created_at));
+
+        document.getElementById("wall-total-scans").textContent = String(state.scans.length);
+        document.getElementById("wall-total-comments").textContent = String(approved.length);
+        document.getElementById("wall-approved-counter").textContent = `${approved.length} Approved`;
+
+        const listEl = document.getElementById("comments-list");
+        const emptyEl = document.getElementById("comments-empty");
+
+        if (approved.length === 0) {
+          listEl.innerHTML = "";
+          emptyEl.classList.remove("hidden");
+          state.firstRenderDone = true;
+          return;
+        }
+        emptyEl.classList.add("hidden");
+
+        let hasBrandNew = false;
+        listEl.innerHTML = approved
+          .map((c) => {
+            const isNew = state.firstRenderDone && !state.seenApprovedIds.has(c.id);
+            if (isNew) hasBrandNew = true;
+            state.seenApprovedIds.add(c.id);
+
+            const langLabel = (c.language || "en").toUpperCase();
+            return `
+              <article
+                class="bg-white text-gray-900 rounded-2xl p-6 xl:p-7 shadow-xl ${
+                  isNew ? "comment-new-flash" : ""
+                }"
+              >
+                <div class="flex items-baseline justify-between gap-4 mb-2.5">
+                  <h3 class="text-xl xl:text-2xl font-extrabold text-[#006a4e] truncate">
+                    ${escapeHtml(c.name || "Guest")}
+                  </h3>
+                  <div class="text-xs xl:text-sm font-medium text-gray-500 tabular-nums whitespace-nowrap shrink-0">
+                    <span>${escapeHtml(formatTime(c.created_at))}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span>${escapeHtml(langLabel)}</span>
+                  </div>
+                </div>
+                <p class="text-2xl xl:text-3xl font-semibold text-gray-900 leading-snug break-words">
+                  ${escapeHtml(c.message)}
+                </p>
+              </article>
+            `;
+          })
+          .join("");
+
+        state.firstRenderDone = true;
+
+        if (hasBrandNew) {
+          const scroller = document.getElementById("comments-scroll-container");
+          scroller.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      function loadFromLocal() {
+        state.settings = { ...state.settings, ...readLocal("settings", state.settings) };
+        state.comments = readLocal("comments", []);
+        state.scans = readLocal("scans", []);
+        renderWall();
+      }
+
+      async function initWall() {
+        setupDynamicQr();
+        loadFromLocal();
+
+        if (isFirebaseConfigured) {
+          try {
+            const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+            const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+
+            const app = appMod.initializeApp(firebaseConfig);
+            const db = fsMod.getFirestore(app);
+
+            fsMod.onSnapshot(
+              fsMod.doc(db, "settings", "main"),
+              (snap) => {
+                if (snap.exists()) {
+                  state.settings = { ...state.settings, ...snap.data() };
+                  writeLocal("settings", state.settings);
+                  renderWall();
+                }
+              },
+              (err) => console.warn("Wall settings error (using cache):", err)
+            );
+
+            fsMod.onSnapshot(
+              fsMod.collection(db, "comments"),
+              (snap) => {
+                state.comments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                writeLocal("comments", state.comments);
+                renderWall();
+              },
+              (err) => console.warn("Wall comments error (using cache):", err)
+            );
+
+            fsMod.onSnapshot(
+              fsMod.collection(db, "scans"),
+              (snap) => {
+                state.scans = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                writeLocal("scans", state.scans);
+                renderWall();
+              },
+              (err) => console.warn("Wall scans error (using cache):", err)
+            );
+          } catch (err) {
+            console.warn("Firebase fallback to local cache:", err);
+          }
+        } else {
+          if (syncChannel) {
+            syncChannel.onmessage = () => loadFromLocal();
+          }
+          window.addEventListener("storage", (e) => {
+            if (e.key && e.key.startsWith(STORE_PREFIX)) {
+              loadFromLocal();
+            }
+          });
+        }
+
+        // Gentle auto-scroll when approved comments exceed viewport height
+        const scroller = document.getElementById("comments-scroll-container");
+        scroller.addEventListener("mouseenter", () => {
+          state.autoScrollPaused = true;
+        });
+        scroller.addEventListener("mouseleave", () => {
+          state.autoScrollPaused = false;
+        });
+
+        let scrollDirection = 1;
+        setInterval(() => {
+          if (state.autoScrollPaused) return;
+          const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+          if (maxScroll <= 16) return;
+
+          if (scroller.scrollTop >= maxScroll - 2) {
+            scrollDirection = -1;
+          } else if (scroller.scrollTop <= 2) {
+            scrollDirection = 1;
+          }
+          scroller.scrollTop += scrollDirection * 1;
+        }, 45);
+      }
+
+      initWall();
+    </script>
+  </body>
+</html>

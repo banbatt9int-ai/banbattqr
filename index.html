@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BANBATT Live Wall</title>
+    <meta
+      name="description"
+      content="Live event photo gallery, multi-language visitor comment wall, projector display, and admin control panel for BANBATT."
+    />
+    <meta property="og:title" content="BANBATT Live Wall" />
+    <meta
+      property="og:description"
+      content="Live event photo gallery, multi-language visitor comment wall, projector display, and admin control panel for BANBATT."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        --hdr-bg: #006a4e;
+        --hdr-text: #ffffff;
+        --body-bg: #fff9f0;
+        --body-text: #111827;
+        --btn-bg: #f42a41;
+        --card-bg: #ffffff;
+      }
+
+      body {
+        font-family: 'Plus Jakarta Sans', 'Hind Siliguri', 'Noto Naskh Arabic', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+        background-color: var(--body-bg);
+        color: var(--body-text);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      @keyframes flagWave {
+        0% {
+          transform: perspective(600px) rotateY(-4deg) skewY(0deg);
+        }
+        25% {
+          transform: perspective(600px) rotateY(4deg) skewY(1.2deg);
+        }
+        50% {
+          transform: perspective(600px) rotateY(-2deg) skewY(-0.8deg);
+        }
+        75% {
+          transform: perspective(600px) rotateY(5deg) skewY(1deg);
+        }
+        100% {
+          transform: perspective(600px) rotateY(-4deg) skewY(0deg);
+        }
+      }
+
+      @keyframes flagClothRipple {
+        0%,
+        100% {
+          transform: translateX(0) scaleX(1);
+        }
+        50% {
+          transform: translateX(3px) scaleX(0.985);
+        }
+      }
+
+      .animate-flag-wave {
+        transform-origin: left center;
+        animation: flagWave 3.6s ease-in-out infinite;
+      }
+
+      .animate-flag-ripple {
+        animation: flagClothRipple 2.8s ease-in-out infinite;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-fade-up {
+        animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      .animate-fade-up-delay {
+        animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+      }
+
+      .animate-fade-up-delay-2 {
+        animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .animate-flag-wave,
+        .animate-flag-ripple,
+        .animate-fade-up,
+        .animate-fade-up-delay,
+        .animate-fade-up-delay-2 {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen transition-colors duration-200">
+    <!-- STEP 1: WELCOME ANIMATION SCREEN (FULL SCREEN) -->
+    <section
+      id="step-welcome"
+      class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 text-center text-white"
+      style="background-color: #006a4e;"
+    >
+      <div class="max-w-lg w-full flex flex-col items-center">
+        <!-- Waving Bangladesh Flag SVG -->
+        <div id="flag-wrapper" class="mb-8 animate-flag-wave">
+          <div class="relative inline-flex items-start drop-shadow-2xl">
+            <div class="w-2 h-44 sm:h-52 rounded-full bg-gradient-to-b from-amber-200 via-amber-400 to-amber-700 shadow-inner"></div>
+            <svg
+              viewBox="0 0 300 180"
+              class="w-56 sm:w-72 h-auto rounded-r-md shadow-xl border border-white/10 animate-flag-ripple"
+              role="img"
+              aria-label="Flag of Bangladesh"
+            >
+              <defs>
+                <linearGradient id="flagShading" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#000000" stop-opacity="0.12" />
+                  <stop offset="30%" stop-color="#ffffff" stop-opacity="0.06" />
+                  <stop offset="65%" stop-color="#000000" stop-opacity="0.08" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04" />
+                </linearGradient>
+              </defs>
+              <rect width="300" height="180" fill="#006a4e" />
+              <!-- Authentic Bangladesh disc offset slightly toward the hoist (9/20ths width) -->
+              <circle cx="135" cy="90" r="60" fill="#f42a41" />
+              <rect width="300" height="180" fill="url(#flagShading)" />
+            </svg>
+          </div>
+        </div>
+
+        <h1
+          id="welcome-hero-title"
+          class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white animate-fade-up"
+          style="text-wrap: balance;"
+        >
+          WELCOME TO BANBATT
+        </h1>
+        <p
+          id="welcome-hero-subtitle"
+          class="mt-3 text-base sm:text-lg font-medium tracking-wide text-emerald-100 animate-fade-up-delay"
+        >
+          WELCOME TO BANGLADESH
+        </p>
+      </div>
+    </section>
+
+    <!-- OPTIONAL HEADER LANGUAGE MODAL (ONLY OPENED IF VISITOR CLICKS LANGUAGE BUTTON) -->
+    <div
+      id="lang-modal"
+      class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lang-modal-title"
+    >
+      <div
+        class="w-full max-w-lg rounded-2xl p-6 shadow-2xl border border-black/10 max-h-[85vh] overflow-y-auto"
+        style="background-color: var(--body-bg); color: var(--body-text);"
+      >
+        <div class="flex items-center justify-between gap-4 mb-5">
+          <h2 id="lang-modal-title" class="text-xl font-bold tracking-tight">
+            Select Your Language
+          </h2>
+          <button
+            id="btn-close-lang-modal"
+            type="button"
+            aria-label="Close"
+            class="min-w-[40px] min-h-[40px] rounded-full hover:bg-black/10 flex items-center justify-center font-bold"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div
+          id="language-grid"
+          class="grid grid-cols-2 sm:grid-cols-3 gap-3"
+        ></div>
+      </div>
+    </div>
+
+    <!-- STEP 3: MAIN VISITOR PAGE -->
+    <div id="step-main" class="hidden min-h-screen flex flex-col">
+      <!-- 1. HEADER -->
+      <header
+        id="visitor-header"
+        class="sticky top-0 z-30 shadow-sm transition-colors duration-200"
+        style="background-color: var(--hdr-bg); color: var(--hdr-text);"
+      >
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <img
+              id="header-logo"
+              src="/src/assets/images/banbatt_emblem_logo_1797008020404.jpg"
+              alt="BANBATT Emblem"
+              referrerpolicy="no-referrer"
+              class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover shrink-0 bg-white border border-white/20"
+            />
+            <div class="min-w-0">
+              <h1
+                id="header-welcome-text"
+                class="text-base sm:text-xl font-bold tracking-tight truncate"
+              >
+                WELCOME TO BANBATT
+              </h1>
+              <div class="text-xs sm:text-sm opacity-90 flex items-center gap-1.5 truncate tabular-nums">
+                <span id="stat-scans-text">0 People Joined</span>
+                <span aria-hidden="true">·</span>
+                <span id="stat-comments-text">0 Comments</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            id="btn-switch-lang"
+            type="button"
+            class="min-h-[44px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-white"
+          >
+            <span id="btn-switch-lang-label">Language</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-8">
+        <!-- 2. COMMENT BOX #1 (RIGHT BELOW HEADER) -->
+        <section aria-labelledby="comment-box-1-heading">
+          <div
+            class="rounded-2xl shadow-md p-5 sm:p-6 border border-black/5 transition-colors duration-200"
+            style="background-color: var(--card-bg);"
+          >
+            <h2 id="comment-box-1-heading" class="text-lg sm:text-xl font-bold mb-4" data-t="leave_comment">
+              Leave a Live Comment
+            </h2>
+            <form id="comment-form-1" class="space-y-3.5" novalidate>
+              <div>
+                <label for="name-1" class="sr-only" data-t="your_name">Your Name (Optional)</label>
+                <input
+                  id="name-1"
+                  type="text"
+                  maxlength="60"
+                  placeholder="Your Name (Optional)"
+                  data-t-placeholder="your_name"
+                  class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                />
+              </div>
+              <div>
+                <label for="message-1" class="sr-only" data-t="write_comment">Write your comment...</label>
+                <textarea
+                  id="message-1"
+                  rows="3"
+                  maxlength="400"
+                  required
+                  placeholder="Write your comment for the live screen..."
+                  data-t-placeholder="write_comment"
+                  class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-700 resize-none"
+                ></textarea>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <button
+                  type="submit"
+                  class="min-h-[46px] px-7 py-2.5 rounded-full font-bold text-sm sm:text-base text-white shadow-sm transition-transform duration-150 active:scale-95 hover:brightness-110 whitespace-nowrap shrink-0"
+                  style="background-color: var(--btn-bg);"
+                  data-t="send_comment"
+                >
+                  Send Comment
+                </button>
+                <p id="feedback-1" class="text-sm font-medium min-h-[20px]" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. PHOTO GALLERY -->
+        <section aria-labelledby="gallery-heading">
+          <div class="flex items-baseline justify-between gap-4 mb-4">
+            <h2 id="gallery-heading" class="text-xl sm:text-2xl font-bold tracking-tight" data-t="gallery_title">
+              Event Photo Gallery
+            </h2>
+            <span id="photo-count-label" class="text-xs sm:text-sm opacity-70 tabular-nums whitespace-nowrap"></span>
+          </div>
+
+          <div
+            id="photo-grid"
+            class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5"
+          ></div>
+
+          <div
+            id="photo-empty-state"
+            class="hidden rounded-2xl p-10 text-center border border-black/5 shadow-sm"
+            style="background-color: var(--card-bg);"
+          >
+            <p class="text-base font-medium opacity-75" data-t="no_photos">
+              Photos will appear here shortly.
+            </p>
+          </div>
+        </section>
+
+        <!-- 4. COMMENT BOX #2 (AT VERY BOTTOM) -->
+        <section aria-labelledby="comment-box-2-heading">
+          <div
+            class="rounded-2xl shadow-md p-5 sm:p-6 border border-black/5 transition-colors duration-200"
+            style="background-color: var(--card-bg);"
+          >
+            <h2 id="comment-box-2-heading" class="text-lg sm:text-xl font-bold mb-4" data-t="leave_comment">
+              Leave a Live Comment
+            </h2>
+            <form id="comment-form-2" class="space-y-3.5" novalidate>
+              <div>
+                <label for="name-2" class="sr-only" data-t="your_name">Your Name (Optional)</label>
+                <input
+                  id="name-2"
+                  type="text"
+                  maxlength="60"
+                  placeholder="Your Name (Optional)"
+                  data-t-placeholder="your_name"
+                  class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                />
+              </div>
+              <div>
+                <label for="message-2" class="sr-only" data-t="write_comment">Write your comment...</label>
+                <textarea
+                  id="message-2"
+                  rows="3"
+                  maxlength="400"
+                  required
+                  placeholder="Write your comment for the live screen..."
+                  data-t-placeholder="write_comment"
+                  class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-700 resize-none"
+                ></textarea>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <button
+                  type="submit"
+                  class="min-h-[46px] px-7 py-2.5 rounded-full font-bold text-sm sm:text-base text-white shadow-sm transition-transform duration-150 active:scale-95 hover:brightness-110 whitespace-nowrap shrink-0"
+                  style="background-color: var(--btn-bg);"
+                  data-t="send_comment"
+                >
+                  Send Comment
+                </button>
+                <p id="feedback-2" class="text-sm font-medium min-h-[20px]" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+
+      <!-- 5. FOOTER -->
+      <footer class="py-6 px-4 text-center text-sm opacity-75 border-t border-black/5">
+        <p data-t="powered_by">Powered by BANBATT</p>
+      </footer>
+    </div>
+
+    <!-- FULL SCREEN PHOTO MODAL -->
+    <div
+      id="photo-modal"
+      class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-photo-title"
+    >
+      <div class="relative w-full max-w-3xl bg-white text-gray-900 rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+        <button
+          id="modal-close"
+          type="button"
+          aria-label="Close"
+          class="absolute top-3 right-3 z-10 min-w-[44px] min-h-[44px] rounded-full bg-black/70 text-white hover:bg-black flex items-center justify-center text-lg font-bold transition-colors"
+        >
+          ✕
+        </button>
+
+        <div class="bg-gray-950 flex items-center justify-center overflow-hidden max-h-[60vh]">
+          <img
+            id="modal-photo-img"
+            src=""
+            alt=""
+            referrerpolicy="no-referrer"
+            class="w-full h-full max-h-[60vh] object-contain"
+          />
+        </div>
+
+        <div class="p-5 sm:p-6 overflow-y-auto space-y-3">
+          <h3 id="modal-photo-title" class="text-xl font-bold text-gray-900"></h3>
+          <p id="modal-photo-desc" class="text-sm sm:text-base text-gray-600 leading-relaxed"></p>
+          <div class="pt-2 flex items-center justify-end gap-3">
+            <button
+              id="modal-download-btn"
+              type="button"
+              class="min-h-[44px] px-6 py-2.5 rounded-full font-bold text-sm text-white bg-[#006a4e] hover:brightness-110 transition-all whitespace-nowrap shrink-0"
+              data-t="download_btn"
+            >
+              Download Original
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      // =========================================================================
+      // PASTE YOUR FIREBASE CONFIG BELOW WHEN DEPLOYING WITH FIREBASE
+      // Leave as "PASTE_HERE" to run immediately in Local Live Sync Mode
+      // =========================================================================
+      const firebaseConfig = {
+        apiKey: "PASTE_HERE",
+        authDomain: "PASTE_HERE",
+        projectId: "PASTE_HERE",
+        storageBucket: "PASTE_HERE",
+        messagingSenderId: "PASTE_HERE",
+        appId: "PASTE_HERE"
+      };
+
+      const STORE_PREFIX = "banbatt_live_wall_v1_";
+      const SYNC_CHANNEL = "banbatt_live_wall_sync";
+      const DEFAULT_LOGO = "/src/assets/images/banbatt_emblem_logo_1797008020404.jpg";
+      const RTL_CODES = new Set(["ar", "ur", "fa", "he"]);
+      const BAD_WORDS = [
+        "fuck", "shit", "bitch", "asshole", "bastard", "dick", "pussy",
+        "slut", "whore", "cunt", "nigger", "faggot", "retard", "motherfucker",
+        "bullshit", "damn", "hell", "idiot", "stupid"
+      ];
+
+      const DEFAULT_SETTINGS = {
+        welcome_text: "WELCOME TO BANBATT",
+        logo_url: DEFAULT_LOGO,
+        header_color: "#006A4E",
+        header_text_color: "#FFFFFF",
+        body_color: "#FFF9F0",
+        body_text_color: "#111827",
+        button_color: "#F42A41",
+        photo_card_color: "#FFFFFF",
+        flag_animation: true,
+        wall_active: true,
+        google_translate_api_key: "",
+        default_language: "en"
+      };
+
+      const DEFAULT_LANGUAGES = [
+        { id: "en", code: "en", name: "English", native_name: "English", active: true, order: 1 },
+        { id: "bn", code: "bn", name: "Bangla", native_name: "বাংলা", active: true, order: 2 },
+        { id: "ar", code: "ar", name: "Arabic", native_name: "العربية", active: true, order: 3 },
+        { id: "zh", code: "zh", name: "Chinese", native_name: "中文", active: true, order: 4 }
+      ];
+
+      const DEFAULT_TRANSLATIONS = [
+        {
+          id: "welcome_text",
+          key: "welcome_text",
+          en: "WELCOME TO BANBATT",
+          bn: "ব্যানব্যাটে স্বাগতম",
+          ar: "مرحباً بكم في بانبات",
+          zh: "欢迎来到 BANBATT"
+        },
+        {
+          id: "people_joined",
+          key: "people_joined",
+          en: "People Joined",
+          bn: "জন যুক্ত হয়েছেন",
+          ar: "شخص انضم",
+          zh: "人已加入"
+        },
+        {
+          id: "comments_label",
+          key: "comments_label",
+          en: "Comments",
+          bn: "টি মন্তব্য",
+          ar: "تعليقات",
+          zh: "条评论"
+        },
+        {
+          id: "leave_comment",
+          key: "leave_comment",
+          en: "Leave a Live Comment",
+          bn: "লাইভ মন্তব্য লিখুন",
+          ar: "اترك تعليقاً مباشراً",
+          zh: "发表实时评论"
+        },
+        {
+          id: "your_name",
+          key: "your_name",
+          en: "Your Name (Optional)",
+          bn: "আপনার নাম (ঐচ্ছিক)",
+          ar: "اسمك (اختياري)",
+          zh: "您的姓名（选填）"
+        },
+        {
+          id: "write_comment",
+          key: "write_comment",
+          en: "Write your comment for the live screen...",
+          bn: "লাইভ স্ক্রিনের জন্য আপনার মন্তব্য লিখুন...",
+          ar: "اكتب تعليقك للشاشة المباشرة...",
+          zh: "写下您想在大屏幕上展示的评论..."
+        },
+        {
+          id: "send_comment",
+          key: "send_comment",
+          en: "Send Comment",
+          bn: "মন্তব্য পাঠান",
+          ar: "إرسال التعليق",
+          zh: "发送评论"
+        },
+        {
+          id: "sent_pending",
+          key: "sent_pending",
+          en: "Sent! Waiting for approval",
+          bn: "পাঠানো হয়েছে! অনুমোদনের অপেক্ষায়",
+          ar: "تم الإرسال! بانتظار الموافقة",
+          zh: "已发送！等待审核"
+        },
+        {
+          id: "empty_comment_error",
+          key: "empty_comment_error",
+          en: "Please write a comment before sending.",
+          bn: "পাঠানোর আগে অনুগ্রহ করে একটি মন্তব্য লিখুন।",
+          ar: "يرجى كتابة تعليق قبل الإرسال.",
+          zh: "发送前请先输入评论内容。"
+        },
+        {
+          id: "blocked_word_error",
+          key: "blocked_word_error",
+          en: "Please keep comments respectful and appropriate.",
+          bn: "অনুগ্রহ করে শালীন ও উপযুক্ত মন্তব্য লিখুন।",
+          ar: "يرجى الحفاظ على احترام وملاءمة التعليقات.",
+          zh: "请保持评论文明礼貌。"
+        },
+        {
+          id: "gallery_title",
+          key: "gallery_title",
+          en: "Event Photo Gallery",
+          bn: "অনুষ্ঠানের ছবির গ্যালারি",
+          ar: "معرض صور الفعالية",
+          zh: "活动照片画廊"
+        },
+        {
+          id: "download_btn",
+          key: "download_btn",
+          en: "Download",
+          bn: "ডাউনলোড",
+          ar: "تحميل",
+          zh: "下载"
+        },
+        {
+          id: "no_photos",
+          key: "no_photos",
+          en: "Photos will appear here shortly.",
+          bn: "শীঘ্রই এখানে ছবি যুক্ত হবে।",
+          ar: "ستظهر الصور هنا قريباً.",
+          zh: "照片即将展示。"
+        },
+        {
+          id: "powered_by",
+          key: "powered_by",
+          en: "Powered by BANBATT",
+          bn: "সৌজন্যে: BANBATT",
+          ar: "بدعم من BANBATT",
+          zh: "由 BANBATT 提供支持"
+        },
+        {
+          id: "change_language",
+          key: "change_language",
+          en: "Language",
+          bn: "ভাষা",
+          ar: "اللغة",
+          zh: "语言"
+        }
+      ];
+
+      const DEFAULT_PHOTOS = [
+        {
+          id: "photo_1",
+          title_en: "Grand Opening Ceremony",
+          title_bn: "উদ্বোধনী অনুষ্ঠান",
+          title_ar: "حفل الافتتاح الكبير",
+          title_zh: "盛大开幕式",
+          description_en: "Distinguished guests and delegations gathered for the opening address.",
+          description_bn: "উদ্বোধনী বক্তব্যের জন্য সম্মানিত অতিথি ও প্রতিনিধিরা সমবেত হয়েছেন।",
+          description_ar: "تجمع الضيوف الكرام والوفود لحضور الكلمة الافتتاحية.",
+          description_zh: "尊敬的嘉宾和代表团齐聚一堂，参加开幕致辞仪式。",
+          cloudinary_url: "/src/assets/images/event_opening_ceremony_1797008021449.jpg",
+          cloudinary_id: "event_opening_ceremony",
+          sort_order: 1,
+          created_at: Date.now() - 400000
+        },
+        {
+          id: "photo_2",
+          title_en: "Traditional Cultural Performance",
+          title_bn: "ঐতিহ্যবাহী সাংস্কৃতিক পরিবেশনা",
+          title_ar: "عرض ثقافي تقليدي",
+          title_zh: "传统文艺演出",
+          description_en: "Artists presenting classical folk dance in vibrant red and emerald attire.",
+          description_bn: "লাল ও সবুজ ঐতিহ্যবাহী পোশাকে শিল্পীদের মনোমুগ্ধকর লোকনৃত্য পরিবেশনা।",
+          description_ar: "فنانون يقدمون رقصات شعبية تقليدية بأزياء حمراء وخضراء زاهية.",
+          description_zh: "演员们身着红绿传统服饰献上精彩的民族舞蹈表演。",
+          cloudinary_url: "/src/assets/images/cultural_stage_performance_1797008023312.jpg",
+          cloudinary_id: "cultural_stage_performance",
+          sort_order: 2,
+          created_at: Date.now() - 300000
+        },
+        {
+          id: "photo_3",
+          title_en: "International Fellowship Reception",
+          title_bn: "আন্তর্জাতিক অতিথি সংবর্ধনা",
+          title_ar: "استقبال الصداقة الدولي",
+          title_zh: "国际交流招待会",
+          description_en: "Delegates and visitors sharing warm conversations in the main hall.",
+          description_bn: "প্রধান হলে অতিথি ও দর্শনার্থীদের সৌহার্দ্যপূর্ণ মতবিনিময়।",
+          description_ar: "المندوبون والزوار يتبادلون الأحاديث الودية في القاعة الرئيسية.",
+          description_zh: "来自各地的代表和来宾在主厅亲切交流。",
+          cloudinary_url: "/src/assets/images/guests_reception_hall_1797008022877.jpg",
+          cloudinary_id: "guests_reception_hall",
+          sort_order: 3,
+          created_at: Date.now() - 200000
+        },
+        {
+          id: "photo_4",
+          title_en: "Heritage & Craft Showcase",
+          title_bn: "ঐতিহ্য ও কারুশিল্প প্রদর্শনী",
+          title_ar: "معرض التراث والحرف اليدوية",
+          title_zh: "传统文化与手工艺展",
+          description_en: "Handwoven Jamdani textiles, brass artistry, and archival photographs.",
+          description_bn: "হাতে বোনা জামদানি বস্ত্র, পিতলের শিল্পকর্ম এবং ঐতিহাসিক আলোকচিত্র।",
+          description_ar: "منسوجات جامداني اليدوية والتحف النحاسية والصور الأرشيفية.",
+          description_zh: "手工编织的詹达尼织物、黄铜工艺品和历史档案照片展。",
+          cloudinary_url: "/src/assets/images/heritage_craft_showcase_1797008023430.jpg",
+          cloudinary_id: "heritage_craft_showcase",
+          sort_order: 4,
+          created_at: Date.now() - 100000
+        }
+      ];
+
+      const DEFAULT_COMMENTS = [
+        {
+          id: "comment_1",
+          name: "Maj. Tariq Rahman",
+          message: "Warmest greetings to everyone attending the BANBATT Live Exhibition today!",
+          language: "en",
+          status: "approved",
+          created_at: Date.now() - 180000
+        },
+        {
+          id: "comment_2",
+          name: "Nadia Chowdhury",
+          message: "The cultural performance and heritage showcase look extraordinary.",
+          language: "en",
+          status: "approved",
+          created_at: Date.now() - 120000
+        },
+        {
+          id: "comment_3",
+          name: "Guest",
+          message: "Proud to celebrate Bangladesh hospitality and unity together.",
+          language: "en",
+          status: "pending",
+          created_at: Date.now() - 60000
+        }
+      ];
+
+      const DEFAULT_SCANS = [
+        { id: "scan_1", language_selected: "en", created_at: Date.now() - 300000 },
+        { id: "scan_2", language_selected: "bn", created_at: Date.now() - 240000 },
+        { id: "scan_3", language_selected: "ar", created_at: Date.now() - 180000 }
+      ];
+
+      // -----------------------------------------------------------------------
+      // State & Helpers
+      // -----------------------------------------------------------------------
+      const state = {
+        settings: { ...DEFAULT_SETTINGS },
+        languages: [],
+        translations: [],
+        photos: [],
+        comments: [],
+        scans: [],
+        lang: localStorage.getItem("banbatt_visitor_lang") || "en",
+        scanLoggedThisSession: false,
+        modalPhoto: null
+      };
+
+      const isFirebaseConfigured =
+        firebaseConfig.apiKey &&
+        firebaseConfig.apiKey !== "PASTE_HERE" &&
+        firebaseConfig.projectId &&
+        firebaseConfig.projectId !== "PASTE_HERE";
+
+      let fbContext = null;
+      const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(SYNC_CHANNEL) : null;
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function containsBadWord(text) {
+        const lower = text.toLowerCase();
+        return BAD_WORDS.some((w) => new RegExp(`\\b${w}\\b`, "i").test(lower));
+      }
+
+      function optimizeCloudinaryUrl(url, width = 800) {
+        if (!url) return "";
+        if (url.includes("res.cloudinary.com") && url.includes("/upload/") && !url.includes("f_auto")) {
+          return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width}/`);
+        }
+        return url;
+      }
+
+      function readLocal(key, fallback) {
+        try {
+          const raw = localStorage.getItem(STORE_PREFIX + key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeLocal(key, val) {
+        try {
+          localStorage.setItem(STORE_PREFIX + key, JSON.stringify(val));
+        } catch {
+          // Ignore quota issues
+        }
+      }
+
+      function seedLocalIfNeeded() {
+        if (!localStorage.getItem(STORE_PREFIX + "seeded")) {
+          writeLocal("settings", DEFAULT_SETTINGS);
+          writeLocal("languages", DEFAULT_LANGUAGES);
+          writeLocal("translations", DEFAULT_TRANSLATIONS);
+          writeLocal("photos", DEFAULT_PHOTOS);
+          writeLocal("comments", DEFAULT_COMMENTS);
+          writeLocal("scans", DEFAULT_SCANS);
+          localStorage.setItem(STORE_PREFIX + "seeded", "1");
+        }
+      }
+
+      function notifyLocalChange(collectionName) {
+        if (syncChannel) {
+          syncChannel.postMessage({ type: "sync", collection: collectionName, ts: Date.now() });
+        }
+      }
+
+      function loadAllFromLocal() {
+        seedLocalIfNeeded();
+        state.settings = { ...DEFAULT_SETTINGS, ...readLocal("settings", DEFAULT_SETTINGS) };
+        state.languages = readLocal("languages", DEFAULT_LANGUAGES);
+        state.translations = readLocal("translations", DEFAULT_TRANSLATIONS);
+        state.photos = readLocal("photos", DEFAULT_PHOTOS);
+        state.comments = readLocal("comments", DEFAULT_COMMENTS);
+        state.scans = readLocal("scans", DEFAULT_SCANS);
+        renderAll();
+      }
+
+      function t(key, fallback = "") {
+        const row = state.translations.find((item) => item.key === key || item.id === key);
+        if (!row) return fallback || key;
+        return row[state.lang] || row.en || fallback || key;
+      }
+
+      // -----------------------------------------------------------------------
+      // Rendering
+      // -----------------------------------------------------------------------
+      function applyTheme() {
+        const s = state.settings;
+        const root = document.documentElement;
+        root.style.setProperty("--hdr-bg", s.header_color || "#006A4E");
+        root.style.setProperty("--hdr-text", s.header_text_color || "#FFFFFF");
+        root.style.setProperty("--body-bg", s.body_color || "#FFF9F0");
+        root.style.setProperty("--body-text", s.body_text_color || "#111827");
+        root.style.setProperty("--btn-bg", s.button_color || "#F42A41");
+        root.style.setProperty("--card-bg", s.photo_card_color || "#FFFFFF");
+
+        const welcomeSection = document.getElementById("step-welcome");
+        welcomeSection.style.backgroundColor = s.header_color || "#006A4E";
+
+        const flagWrapper = document.getElementById("flag-wrapper");
+        if (s.flag_animation === false) {
+          flagWrapper.classList.remove("animate-flag-wave");
+          const svg = flagWrapper.querySelector("svg");
+          if (svg) svg.classList.remove("animate-flag-ripple");
+        } else {
+          flagWrapper.classList.add("animate-flag-wave");
+          const svg = flagWrapper.querySelector("svg");
+          if (svg) svg.classList.add("animate-flag-ripple");
+        }
+
+        const logoUrl = s.logo_url || DEFAULT_LOGO;
+        const headerLogo = document.getElementById("header-logo");
+        if (headerLogo) {
+          if (headerLogo.getAttribute("src") !== logoUrl) {
+            headerLogo.src = logoUrl;
+          }
+          headerLogo.onerror = () => {
+            headerLogo.src = DEFAULT_LOGO;
+          };
+        }
+      }
+
+      function applyTranslations() {
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = RTL_CODES.has(state.lang) ? "rtl" : "ltr";
+
+        const welcomeTranslated = t("welcome_text", state.settings.welcome_text || "WELCOME TO BANBATT");
+        document.getElementById("header-welcome-text").textContent = welcomeTranslated;
+        document.getElementById("welcome-hero-title").textContent = state.settings.welcome_text || "WELCOME TO BANBATT";
+
+        document.querySelectorAll("[data-t]").forEach((el) => {
+          const key = el.getAttribute("data-t");
+          el.textContent = t(key, el.textContent.trim());
+        });
+
+        document.querySelectorAll("[data-t-placeholder]").forEach((el) => {
+          const key = el.getAttribute("data-t-placeholder");
+          el.setAttribute("placeholder", t(key, el.getAttribute("placeholder")));
+        });
+
+        document.getElementById("btn-switch-lang-label").textContent = t("change_language", "Language");
+
+        // Stats
+        const totalScans = state.scans.length;
+        const approvedComments = state.comments.filter((c) => c.status === "approved").length;
+        document.getElementById("stat-scans-text").textContent = `${totalScans} ${t("people_joined", "People Joined")}`;
+        document.getElementById("stat-comments-text").textContent = `${approvedComments} ${t("comments_label", "Comments")}`;
+      }
+
+      function renderLanguages() {
+        const grid = document.getElementById("language-grid");
+        const activeLangs = state.languages
+          .filter((l) => l.active !== false)
+          .sort((a, b) => (Number(a.order) || 99) - (Number(b.order) || 99));
+
+        if (activeLangs.length === 0) {
+          grid.innerHTML = `<p class="col-span-full text-center opacity-70">No active languages configured.</p>`;
+          return;
+        }
+
+        grid.innerHTML = activeLangs
+          .map((lang) => {
+            const isSelected = lang.code === state.lang;
+            return `
+              <button
+                type="button"
+                data-lang-code="${escapeHtml(lang.code)}"
+                class="lang-option min-h-[76px] p-4 rounded-2xl border text-center transition-all duration-150 shadow-sm hover:shadow-md active:scale-[0.98] flex flex-col items-center justify-center gap-1 ${
+                  isSelected
+                    ? "border-[#006a4e] ring-2 ring-[#006a4e]/30 bg-white"
+                    : "border-black/10 bg-white hover:border-[#006a4e]/50"
+                }"
+              >
+                <span class="text-lg sm:text-xl font-bold text-gray-900">${escapeHtml(lang.native_name || lang.name)}</span>
+                <span class="text-xs font-medium text-gray-500">${escapeHtml(lang.name)}</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll(".lang-option").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectLanguage(btn.getAttribute("data-lang-code"));
+          });
+        });
+      }
+
+      function renderPhotos() {
+        const grid = document.getElementById("photo-grid");
+        const emptyEl = document.getElementById("photo-empty-state");
+        const countLabel = document.getElementById("photo-count-label");
+
+        const sorted = [...state.photos].sort(
+          (a, b) => (Number(a.sort_order) || 999) - (Number(b.sort_order) || 999)
+        );
+
+        countLabel.textContent = sorted.length > 0 ? `${sorted.length}` : "";
+
+        if (sorted.length === 0) {
+          grid.innerHTML = "";
+          emptyEl.classList.remove("hidden");
+          return;
+        }
+        emptyEl.classList.add("hidden");
+
+        const downloadLabel = t("download_btn", "Download");
+
+        grid.innerHTML = sorted
+          .map((photo) => {
+            const title = photo[`title_${state.lang}`] || photo.title_en || "Event Photo";
+            const desc = photo[`description_${state.lang}`] || photo.description_en || "";
+            const thumbUrl = optimizeCloudinaryUrl(photo.cloudinary_url, 800);
+
+            return `
+              <article
+                class="rounded-2xl shadow-md overflow-hidden border border-black/5 flex flex-col transition-transform duration-150 hover:-translate-y-0.5"
+                style="background-color: var(--card-bg);"
+              >
+                <button
+                  type="button"
+                  class="photo-open-trigger group relative aspect-[4/3] w-full overflow-hidden bg-gray-100 text-left focus-visible:outline-2 focus-visible:outline-[#006a4e]"
+                  data-photo-id="${escapeHtml(photo.id)}"
+                >
+                  <img
+                    src="${escapeHtml(thumbUrl)}"
+                    alt="${escapeHtml(title)}"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  <div class="hidden absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-emerald-50 to-stone-100 text-emerald-900">
+                    <span class="text-xs font-semibold">${escapeHtml(title)}</span>
+                  </div>
+                </button>
+                <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3">
+                  <div
+                    class="photo-open-trigger cursor-pointer"
+                    data-photo-id="${escapeHtml(photo.id)}"
+                  >
+                    <h3 class="font-bold text-sm sm:text-base leading-snug line-clamp-2">${escapeHtml(title)}</h3>
+                    ${
+                      desc
+                        ? `<p class="mt-1 text-xs sm:text-sm opacity-75 line-clamp-2">${escapeHtml(desc)}</p>`
+                        : ""
+                    }
+                  </div>
+                  <button
+                    type="button"
+                    class="photo-download-trigger w-full min-h-[42px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-white bg-[#006a4e] hover:brightness-110 active:scale-95 transition-all whitespace-nowrap"
+                    data-photo-id="${escapeHtml(photo.id)}"
+                  >
+                    ${escapeHtml(downloadLabel)}
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll(".photo-open-trigger").forEach((el) => {
+          el.addEventListener("click", () => {
+            openPhotoModal(el.getAttribute("data-photo-id"));
+          });
+        });
+
+        grid.querySelectorAll(".photo-download-trigger").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const p = state.photos.find((item) => item.id === btn.getAttribute("data-photo-id"));
+            if (p) downloadOriginalPhoto(p);
+          });
+        });
+      }
+
+      function renderAll() {
+        applyTheme();
+        applyTranslations();
+        renderLanguages();
+        renderPhotos();
+      }
+
+      // -----------------------------------------------------------------------
+      // Actions
+      // -----------------------------------------------------------------------
+      function showMainPage() {
+        document.getElementById("step-welcome").classList.add("hidden");
+        document.getElementById("step-main").classList.remove("hidden");
+      }
+
+      async function enterDirectly() {
+        await recordScan(state.lang);
+        renderAll();
+        showMainPage();
+      }
+
+      async function recordScan(langCode) {
+        if (state.scanLoggedThisSession) return;
+        state.scanLoggedThisSession = true;
+        const scanDoc = {
+          language_selected: langCode,
+          created_at: Date.now()
+        };
+
+        if (isFirebaseConfigured && fbContext) {
+          try {
+            const { collection, addDoc, serverTimestamp } = fbContext.fs;
+            await addDoc(collection(fbContext.db, "scans"), {
+              language_selected: langCode,
+              created_at: serverTimestamp()
+            });
+          } catch (err) {
+            console.warn("Scan log failed:", err);
+          }
+        } else {
+          const scans = readLocal("scans", DEFAULT_SCANS);
+          scans.push({ id: "scan_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), ...scanDoc });
+          writeLocal("scans", scans);
+          state.scans = scans;
+          notifyLocalChange("scans");
+          applyTranslations();
+        }
+      }
+
+      async function selectLanguage(langCode) {
+        state.lang = langCode || "en";
+        localStorage.setItem("banbatt_visitor_lang", state.lang);
+        document.getElementById("lang-modal").classList.add("hidden");
+        renderAll();
+        showMainPage();
+      }
+
+      async function downloadOriginalPhoto(photo) {
+        const url = photo.cloudinary_url;
+        const title = (photo[`title_${state.lang}`] || photo.title_en || "banbatt-photo")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+        const filename = `${title || "banbatt-photo"}.jpg`;
+
+        try {
+          const response = await fetch(url, { mode: "cors" });
+          if (!response.ok) throw new Error("Fetch failed");
+          const blob = await response.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+        } catch {
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+      }
+
+      function openPhotoModal(photoId) {
+        const photo = state.photos.find((p) => p.id === photoId);
+        if (!photo) return;
+        state.modalPhoto = photo;
+        const title = photo[`title_${state.lang}`] || photo.title_en || "Event Photo";
+        const desc = photo[`description_${state.lang}`] || photo.description_en || "";
+
+        const img = document.getElementById("modal-photo-img");
+        img.src = photo.cloudinary_url;
+        img.alt = title;
+        document.getElementById("modal-photo-title").textContent = title;
+        document.getElementById("modal-photo-desc").textContent = desc;
+        document.getElementById("photo-modal").classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closePhotoModal() {
+        document.getElementById("photo-modal").classList.add("hidden");
+        document.body.style.overflow = "";
+        state.modalPhoto = null;
+      }
+
+      async function handleCommentSubmit(nameInputId, msgInputId, feedbackId) {
+        const nameEl = document.getElementById(nameInputId);
+        const msgEl = document.getElementById(msgInputId);
+        const fbEl = document.getElementById(feedbackId);
+
+        const rawName = (nameEl.value || "").trim();
+        const rawMsg = (msgEl.value || "").trim();
+
+        fbEl.className = "text-sm font-medium min-h-[20px]";
+
+        if (!rawMsg) {
+          fbEl.textContent = t("empty_comment_error", "Please write a comment before sending.");
+          fbEl.classList.add("text-red-600");
+          msgEl.focus();
+          return;
+        }
+
+        if (containsBadWord(rawMsg) || containsBadWord(rawName)) {
+          fbEl.textContent = t("blocked_word_error", "Please keep comments respectful and appropriate.");
+          fbEl.classList.add("text-red-600");
+          return;
+        }
+
+        const safeName = (rawName || "Guest").slice(0, 60);
+        const safeMsg = rawMsg.slice(0, 400);
+
+        if (isFirebaseConfigured && fbContext) {
+          try {
+            const { collection, addDoc, serverTimestamp } = fbContext.fs;
+            await addDoc(collection(fbContext.db, "comments"), {
+              name: safeName,
+              message: safeMsg,
+              language: state.lang,
+              status: "pending",
+              created_at: serverTimestamp()
+            });
+          } catch (err) {
+            console.error("Comment submit failed:", err);
+            fbEl.textContent = "Unable to send right now. Please try again.";
+            fbEl.classList.add("text-red-600");
+            return;
+          }
+        } else {
+          const comments = readLocal("comments", DEFAULT_COMMENTS);
+          comments.unshift({
+            id: "comment_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            name: safeName,
+            message: safeMsg,
+            language: state.lang,
+            status: "pending",
+            created_at: Date.now()
+          });
+          writeLocal("comments", comments);
+          state.comments = comments;
+          notifyLocalChange("comments");
+          applyTranslations();
+        }
+
+        nameEl.value = "";
+        msgEl.value = "";
+        fbEl.textContent = t("sent_pending", "Sent! Waiting for approval");
+        fbEl.classList.add("text-emerald-700");
+        setTimeout(() => {
+          if (fbEl.textContent === t("sent_pending", "Sent! Waiting for approval")) {
+            fbEl.textContent = "";
+          }
+        }, 5000);
+      }
+
+      // -----------------------------------------------------------------------
+      // Data Initialization (Firebase v10.12.2 CDN or Local Live Sync)
+      // -----------------------------------------------------------------------
+      async function initDataLayer() {
+        // Load cached local data first for <2s instant render & offline resilience
+        loadAllFromLocal();
+
+        if (isFirebaseConfigured) {
+          try {
+            const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+            const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+
+            const app = appMod.initializeApp(firebaseConfig);
+            const db = fsMod.getFirestore(app);
+            fbContext = { db, fs: fsMod };
+
+            fsMod.onSnapshot(
+              fsMod.doc(db, "settings", "main"),
+              (snap) => {
+                if (snap.exists()) {
+                  state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+                  writeLocal("settings", state.settings);
+                  renderAll();
+                }
+              },
+              (err) => console.warn("Settings snapshot error (using cache):", err)
+            );
+
+            fsMod.onSnapshot(
+              fsMod.collection(db, "languages"),
+              (snap) => {
+                const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                if (list.length > 0) {
+                  state.languages = list;
+                  writeLocal("languages", list);
+                  renderLanguages();
+                }
+              },
+              (err) => console.warn("Languages snapshot error (using cache):", err)
+            );
+
+            fsMod.onSnapshot(
+              fsMod.collection(db, "translations"),
+              (snap) => {
+                const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                if (list.length > 0) {
+                  state.translations = list;
+                  writeLocal("translations", list);
+                  applyTranslations();
+                  renderPhotos();
+                }
+              },
+              (err) => console.warn("Translations snapshot error (using cache):", err)
+            );
+
+            fsMod.onSnapshot(
+              fsMod.collection(db, "photos"),
+              (snap) => {
+                state.photos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                writeLocal("photos", state.photos);
+                renderPhotos();
+              },
+              (err) => console.warn("Photos snapshot error (using cache):", err)
+            );
+
+            fsMod.onSnapshot(
+              fsMod.collection(db, "comments"),
+              (snap) => {
+                state.comments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                writeLocal("comments", state.comments);
+                applyTranslations();
+              },
+              (err) => console.warn("Comments snapshot error (using cache):", err)
+            );
+
+            fsMod.onSnapshot(
+              fsMod.collection(db, "scans"),
+              (snap) => {
+                state.scans = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                writeLocal("scans", state.scans);
+                applyTranslations();
+              },
+              (err) => console.warn("Scans snapshot error (using cache):", err)
+            );
+          } catch (err) {
+            console.warn("Firebase initialization fallback to local cache:", err);
+          }
+        } else {
+          if (syncChannel) {
+            syncChannel.onmessage = () => loadAllFromLocal();
+          }
+          window.addEventListener("storage", (e) => {
+            if (e.key && e.key.startsWith(STORE_PREFIX)) {
+              loadAllFromLocal();
+            }
+          });
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Event Listeners
+      // -----------------------------------------------------------------------
+      // Auto-advance directly from Welcome screen to Main Visitor Page after 2 seconds
+      setTimeout(() => {
+        const welcomeEl = document.getElementById("step-welcome");
+        if (welcomeEl && !welcomeEl.classList.contains("hidden")) {
+          enterDirectly();
+        }
+      }, 2000);
+
+      document.getElementById("btn-switch-lang").addEventListener("click", () => {
+        document.getElementById("lang-modal").classList.remove("hidden");
+      });
+
+      document.getElementById("btn-close-lang-modal").addEventListener("click", () => {
+        document.getElementById("lang-modal").classList.add("hidden");
+      });
+
+      document.getElementById("lang-modal").addEventListener("click", (e) => {
+        if (e.target.id === "lang-modal") {
+          document.getElementById("lang-modal").classList.add("hidden");
+        }
+      });
+
+      document.getElementById("comment-form-1").addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleCommentSubmit("name-1", "message-1", "feedback-1");
+      });
+
+      document.getElementById("comment-form-2").addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleCommentSubmit("name-2", "message-2", "feedback-2");
+      });
+
+      document.getElementById("modal-close").addEventListener("click", closePhotoModal);
+      document.getElementById("photo-modal").addEventListener("click", (e) => {
+        if (e.target.id === "photo-modal") closePhotoModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closePhotoModal();
+          document.getElementById("lang-modal").classList.add("hidden");
+        }
+      });
+      document.getElementById("modal-download-btn").addEventListener("click", () => {
+        if (state.modalPhoto) downloadOriginalPhoto(state.modalPhoto);
+      });
+
+      // Boot
+      initDataLayer();
+    </script>
+  </body>
+</html>
